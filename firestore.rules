@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * FIREBASE SECURITY RULES DOCUMENTATION
+     *
+     * Core Philosophy:
+     * This ruleset enforces a strict user-ownership model designed for a personalized academic 
+     * tracking application. Access is governed by the principle of data isolation, where 
+     * every piece of data is nested under a specific user's unique identifier.
+     *
+     * Data Structure:
+     * All application data is organized hierarchically under the /users/{userId} path. 
+     * This includes the UserProfile, UserStats (as a singleton), and the Subjects collection.
+     *
+     * Key Security Decisions:
+     * 1. Path-Based Authorization: The user's UID from Firebase Authentication is the 
+     *    primary key for access. Users can only read or write data where the {userId} in 
+     *    the path matches their authenticated UID.
+     * 2. Authorization Independence: Every document in a subcollection (Stats, Subjects) 
+     *    contains a denormalized 'userId' field. This allows rules to verify ownership 
+     *    directly against the document data without requiring expensive get() calls to 
+     *    parent documents.
+     * 3. Prototyping Flexibility: While authorization is strictly enforced (who can 
+     *    access what), the internal schema of documents (field types, optionality) is 
+     *    not enforced to allow for rapid frontend development and iteration.
+     * 4. Immutable Relational Fields: Critical fields that define ownership (like userId) 
+     *    are enforced as immutable during updates to prevent data being "re-parented" 
+     *    to different users.
+     */
+
+    // --- Helper Functions ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // --- Rules ---
+
+    /**
+     * @description Rules for UserProfile documents. Allows users to manage their own profile.
+     * @path /users/{userId}
+     * @allow Authenticated user (create) where doc ID matches their UID.
+     * @deny User A attempting to (update) User B's profile.
+     * @principle Enforces path-based ownership and validates relational integrity of the ID field.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for UserStats. A singleton document 'main' storing user progress.
+       * @path /users/{userId}/stats/main
+       * @allow User (update) their own 'main' stats document.
+       * @deny User (get) stats belonging to another user's path.
+       * @principle Subcollection access is restricted to the parent path owner.
+       */
+      match /stats/main {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Rules for Subjects. Allows users to track multiple academic subjects.
+       * @path /users/{userId}/subjects/{subjectId}
+       * @allow User (list) all subjects under their own path.
+       * @deny User (create) a subject document with a mismatched userId field.
+       * @principle Denormalized ownership fields are validated against the path for consistency.
+       */
+      match /subjects/{subjectId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    // Explicitly deny access to any other paths
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's basic profile information, linked to their authentication ID, and serves as the root for their private data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity, corresponding to Firebase Authentication UID."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was initially created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "createdAt"
+      ]
+    },
+    "UserStats": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserStats",
+      "type": "object",
+      "description": "Stores various statistical data points for a specific user, such as streaks, experience, and activity.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserStats entity. This is typically a fixed value like 'main' as it represents a singleton subcollection document."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity this statistics record belongs to. (Relationship: UserProfile 1:N UserStats)"
+        },
+        "streak": {
+          "type": "number",
+          "description": "The current consecutive number of days the user has been active in the app."
+        },
+        "xp": {
+          "type": "number",
+          "description": "Experience points accumulated by the user, indicating overall engagement and progress."
+        },
+        "level": {
+          "type": "number",
+          "description": "The current level of the user, derived from their experience points."
+        },
+        "lastActive": {
+          "type": "string",
+          "description": "Timestamp of the user's last recorded activity in the application.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "streak",
+        "xp",
+        "level",
+        "lastActive"
+      ]
+    },
+    "Subject": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Subject",
+      "type": "object",
+      "description": "Details about an academic subject a user is preparing for, including progress, difficulty, and exam information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Subject entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity this subject belongs to. (Relationship: UserProfile 1:N Subject)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the academic subject (e.g., 'Mathematics', 'History')."
+        },
+        "totalTopics": {
+          "type": "number",
+          "description": "The total number of individual topics or chapters within this subject."
+        },
+        "completedTopics": {
+          "type": "number",
+          "description": "The count of topics within this subject that the user has marked as completed."
+        },
+        "difficulty": {
+          "type": "number",
+          "description": "An indicator of the subject's difficulty, typically on a scale from 1 (easy) to 5 (hard)."
+        },
+        "examDate": {
+          "type": "string",
+          "description": "The scheduled date for the exam related to this subject.",
+          "format": "date"
+        },
+        "backlogTopics": {
+          "type": "number",
+          "description": "The number of topics that are currently behind schedule or require additional review."
+        },
+        "lastUpdate": {
+          "type": "string",
+          "description": "Timestamp of the last modification or update to this subject's details or progress.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "totalTopics",
+        "completedTopics",
+        "difficulty",
+        "examDate",
+        "backlogTopics",
+        "lastUpdate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores the core profile information for each user. The document ID `{userId}` corresponds to the Firebase Authentication UID, and the 'id' field within the document must match this UID for robust ownership validation."
+        }
+      },
+      {
+        "path": "users/{userId}/stats/main",
+        "definition": {
+          "entityName": "UserStats",
+          "schema": {
+            "$ref": "#/backend/entities/UserStats"
+          },
+          "description": "A singleton subcollection document storing statistical data for a specific user. The 'userId' field is denormalized within the document, matching the parent `{userId}` path parameter, ensuring authorization independence. The document ID 'main' signifies its unique status within the 'stats' subcollection.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to their Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "users/{userId}/subjects/{subjectId}",
+        "definition": {
+          "entityName": "Subject",
+          "schema": {
+            "$ref": "#/backend/entities/Subject"
+          },
+          "description": "Stores details for each academic subject associated with a user. The 'userId' field is denormalized within the document, matching the parent `{userId}` path parameter, ensuring authorization independence for each subject document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "subjectId",
+              "description": "The unique identifier for a specific subject belonging to the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed around strict user data isolation, leveraging path-based ownership to ensure high security and simplify access control rules. Each user's data resides under their unique Firebase Authentication UID, preventing cross-user data leakage and making authorization explicit. The core principle of Authorization Independence is achieved by mandating that any subcollection document, such as 'UserStats' or 'Subject', explicitly includes the 'userId' field, which matches the parent document's ID and the authenticated user's UID. This denormalization means that security rules can always evaluate authorization based on data present in the `request.auth.uid` and the current document's path or fields, eliminating the need for expensive and complex `get()` calls to parent documents. This approach also supports atomic operations like transactions and batch writes, as authorization can be verified for each document write without dependency on other documents' state.\n\nQueryability and Authorization (QAPs) are robustly supported through structural segregation. All documents within a user's `/users/{userId}/subjects` subcollection inherently belong to that specific user. Therefore, when a user queries for their subjects, the `list` operation is implicitly scoped to their private data by the `userId` in the path. This design avoids the anti-pattern of security rules acting as data filters (QAPs), as the data itself is already segregated by owner. Rules can simply `allow list: if request.auth.uid == userId;` without concerns about exposing other users' data. Similarly, `users/{userId}/stats/main` is a singleton document under a user's path, making access control straightforward and preventing any unauthorized list operations.\n\nConsistency is maintained by using descriptive wildcards like `{userId}` and `{subjectId}` and enforcing denormalized `userId` fields in all user-specific subcollection documents. This makes the data model predictable and debuggable. The use of a dedicated 'status' field (though not heavily used in these entities, the principle is applied to other fields like 'completedTopics' or 'backlogTopics') ensures explicit state modeling, preventing ambiguity."
+  }
+}
