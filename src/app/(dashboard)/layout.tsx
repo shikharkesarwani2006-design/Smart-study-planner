@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { useAuth } from "@/components/auth-provider";
+import { useUser, useAuth } from "@/firebase";
 import { 
   Sidebar, 
   SidebarContent, 
@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/sidebar";
 import { 
   LayoutDashboard, 
-  BookOpen, 
   BarChart2, 
   Calendar, 
   LogOut, 
@@ -29,7 +28,6 @@ import {
   Target,
   FileText
 } from "lucide-react";
-import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
 
@@ -43,17 +41,18 @@ const navItems = [
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!isUserLoading && !user) {
       router.push("/login");
     }
-  }, [user, loading, router]);
+  }, [user, isUserLoading, router]);
 
-  if (loading || !user) return null;
+  if (isUserLoading || !user) return null;
 
   const handleLogout = async () => {
     await signOut(auth);

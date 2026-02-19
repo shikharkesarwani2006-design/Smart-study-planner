@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@/components/auth-provider";
+import { useUser } from "@/firebase";
 import { 
   getUserStats, 
   getSubjects, 
@@ -19,13 +19,14 @@ import {
   AlertTriangle, 
   Zap, 
   Calendar,
-  ChevronRight
+  ChevronRight,
+  BookOpen
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user } = useUser();
   const [stats, setStats] = useState<UserStats | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);

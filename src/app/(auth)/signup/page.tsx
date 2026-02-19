@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { useAuth, useFirestore } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { initUserStats } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +18,8 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const auth = useAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -25,7 +27,25 @@ export default function SignupPage() {
     setLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      await initUserStats(userCredential.user.uid);
+      const user = userCredential.user;
+
+      // Create UserProfile document
+      await setDoc(doc(firestore, "users", user.uid), {
+        id: user.uid,
+        email: user.email,
+        createdAt: serverTimestamp(),
+      });
+
+      // Initialize UserStats singleton
+      await setDoc(doc(firestore, "users", user.uid, "stats", "main"), {
+        id: "main",
+        userId: user.uid,
+        streak: 0,
+        xp: 0,
+        level: 1,
+        lastActive: serverTimestamp(),
+      });
+
       toast({
         title: "Account created",
         description: "Welcome to ExamSmart Planner!",
