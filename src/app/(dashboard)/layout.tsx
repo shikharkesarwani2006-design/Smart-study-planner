@@ -1,0 +1,126 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { useAuth } from "@/components/auth-provider";
+import { 
+  Sidebar, 
+  SidebarContent, 
+  SidebarFooter, 
+  SidebarGroup, 
+  SidebarGroupContent, 
+  SidebarGroupLabel, 
+  SidebarHeader, 
+  SidebarInset, 
+  SidebarMenu, 
+  SidebarMenuButton, 
+  SidebarMenuItem, 
+  SidebarProvider, 
+  SidebarTrigger 
+} from "@/components/ui/sidebar";
+import { 
+  LayoutDashboard, 
+  BookOpen, 
+  BarChart2, 
+  Calendar, 
+  LogOut, 
+  BrainCircuit, 
+  PlusCircle, 
+  Target,
+  FileText
+} from "lucide-react";
+import { auth } from "@/lib/firebase";
+import { signOut } from "firebase/auth";
+import Link from "next/link";
+
+const navItems = [
+  { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
+  { icon: PlusCircle, label: "Add Subject", href: "/subjects/add" },
+  { icon: Target, label: "Progress Tracking", href: "/progress" },
+  { icon: Calendar, label: "Daily Tasks", href: "/daily-plan" },
+  { icon: BarChart2, label: "Analytics", href: "/analytics" },
+  { icon: FileText, label: "Weekly Reflection", href: "/reflection" },
+];
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/login");
+    }
+  }, [user, loading, router]);
+
+  if (loading || !user) return null;
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push("/");
+  };
+
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen bg-slate-50 w-full">
+        <Sidebar className="border-r shadow-sm">
+          <SidebarHeader className="p-6">
+            <Link href="/dashboard" className="flex items-center gap-2">
+              <BrainCircuit className="h-7 w-7 text-primary" />
+              <span className="text-xl font-bold text-primary font-headline">ExamSmart</span>
+            </Link>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {navItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton 
+                        asChild 
+                        isActive={pathname === item.href}
+                        tooltip={item.label}
+                      >
+                        <Link href={item.href}>
+                          <item.icon className="h-5 w-5" />
+                          <span>{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+          <SidebarFooter className="p-4">
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={handleLogout} className="text-destructive">
+                  <LogOut className="h-5 w-5" />
+                  <span>Logout</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset className="flex flex-col">
+          <header className="flex h-16 items-center border-b px-6 bg-white shrink-0 sticky top-0 z-10">
+            <SidebarTrigger />
+            <div className="ml-4 font-semibold text-lg hidden sm:block">
+              {navItems.find(item => item.href === pathname)?.label || "Planner"}
+            </div>
+            <div className="ml-auto flex items-center gap-4">
+              <div className="text-sm font-medium text-muted-foreground hidden sm:block">
+                {user.email}
+              </div>
+            </div>
+          </header>
+          <main className="flex-1 overflow-auto">
+            {children}
+          </main>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
+  );
+}
