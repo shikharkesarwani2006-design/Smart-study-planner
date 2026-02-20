@@ -113,7 +113,7 @@ export default function AiAssistantPage() {
     } catch (error: any) {
       toast({ 
         variant: "destructive", 
-        title: "Link Fault", 
+        title: "Communication Error", 
         description: error.message || "The assistant is temporarily unavailable." 
       });
     } finally {
@@ -124,17 +124,17 @@ export default function AiAssistantPage() {
   const personalityConfig = {
     coach: { 
       icon: ShieldAlert, 
-      label: "Strict Coach", 
+      label: "Coach", 
       color: "text-red-400"
     },
     mentor: { 
       icon: HeartHandshake, 
-      label: "Friendly Mentor", 
+      label: "Mentor", 
       color: "text-emerald-400"
     },
     planner: { 
       icon: Workflow, 
-      label: "Strategic Planner", 
+      label: "Planner", 
       color: "text-blue-400"
     },
   };
@@ -143,17 +143,17 @@ export default function AiAssistantPage() {
     <div className="flex flex-col h-full max-w-5xl mx-auto px-6 py-10 gap-8">
       {/* Refined Header */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shrink-0">
-        <div className="space-y-3">
+        <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <Badge variant="outline" className="px-3 py-1 text-[10px] uppercase tracking-widest font-black border-primary/20 bg-primary/5 text-primary rounded-full">
-              Oracle Link
+            <Badge variant="outline" className="px-3 py-1 text-[10px] uppercase tracking-widest font-bold border-primary/20 bg-primary/5 text-primary rounded-full">
+              AI Assistant
             </Badge>
-            <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-emerald-500/50">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Operational
+            <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-emerald-500/60">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Ready
             </div>
           </div>
-          <h1 className="text-4xl font-black font-headline tracking-tight text-white">Study Assistant</h1>
+          <h1 className="text-4xl font-black font-headline tracking-tight text-white">Chat</h1>
         </div>
 
         <Tabs 
@@ -175,17 +175,16 @@ export default function AiAssistantPage() {
         </Tabs>
       </div>
 
-      {/* Main Chat Mainframe */}
-      <div className="flex-1 flex flex-col glass-morphism rounded-[40px] overflow-hidden border-white/5 bg-white/[0.01] shadow-2xl relative">
-        {/* Subtle Background Motion */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-primary/5 opacity-30 animate-pulse pointer-events-none" />
+      {/* Chat Container */}
+      <div className="flex-1 flex flex-col glass-morphism rounded-[32px] overflow-hidden border-white/5 bg-white/[0.01] shadow-2xl relative">
+        <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-primary/5 opacity-20 pointer-events-none" />
         
         <ScrollArea ref={scrollRef} className="flex-1 relative z-10">
-          <div className="flex flex-col gap-10 p-8 md:p-12 max-w-3xl mx-auto">
+          <div className="flex flex-col gap-8 p-8 md:p-12 max-w-3xl mx-auto">
             {messagesLoading ? (
-              <div className="flex flex-col items-center justify-center py-20 gap-4 opacity-20">
-                <Loader2 className="h-10 w-10 text-primary animate-spin" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-primary">Syncing Logs</span>
+              <div className="flex flex-col items-center justify-center py-20 gap-4 opacity-30">
+                <Loader2 className="h-8 w-8 text-primary animate-spin" />
+                <span className="text-[10px] font-bold uppercase tracking-widest">Loading messages</span>
               </div>
             ) : messages && messages.length > 0 ? (
               <>
@@ -193,65 +192,65 @@ export default function AiAssistantPage() {
                   <div 
                     key={msg.id} 
                     className={cn(
-                      "flex gap-5 animate-in fade-in slide-in-from-bottom-2 duration-500",
+                      "flex gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300",
                       msg.role === "user" ? "flex-row-reverse" : "flex-row"
                     )}
                   >
                     <Avatar className={cn(
-                      "h-10 w-10 rounded-2xl shrink-0 border border-white/5 shadow-xl flex items-center justify-center transition-transform hover:scale-105",
+                      "h-9 w-9 rounded-xl shrink-0 border border-white/5 shadow-lg flex items-center justify-center",
                       msg.role === "assistant" ? "bg-primary text-white" : "bg-white/10 text-white/40"
                     )}>
                       {msg.role === "assistant" ? (
-                        React.createElement(personalityConfig[personality].icon, { className: "h-5 w-5" })
+                        React.createElement(personalityConfig[personality].icon, { className: "h-4 w-4" })
                       ) : (
-                        <UserIcon className="h-5 w-5" />
+                        <UserIcon className="h-4 w-4" />
                       )}
                     </Avatar>
                     
                     <div className={cn(
-                      "flex flex-col gap-2 max-w-[85%]",
+                      "flex flex-col gap-1.5 max-w-[85%]",
                       msg.role === "user" ? "items-end" : "items-start"
                     )}>
                       <div className={cn(
-                        "px-6 py-4 rounded-[24px] text-[15px] font-medium leading-relaxed whitespace-pre-wrap transition-all shadow-xl",
+                        "px-5 py-3 rounded-[20px] text-[15px] font-medium leading-relaxed whitespace-pre-wrap transition-all shadow-md",
                         msg.role === "user" 
-                          ? "bg-primary text-white rounded-tr-none shadow-primary/20" 
-                          : "bg-white/[0.04] text-white/90 rounded-tl-none border border-white/10 backdrop-blur-sm"
+                          ? "bg-primary text-white rounded-tr-none" 
+                          : "bg-white/[0.05] text-white/90 rounded-tl-none border border-white/10 backdrop-blur-sm"
                       )}>
                         {msg.content}
                       </div>
-                      <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white/10 px-2">
-                        {msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '...'}
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-white/20 px-1">
+                        {msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now'}
                       </span>
                     </div>
                   </div>
                 ))}
 
                 {isTyping && (
-                  <div className="flex gap-5 animate-in fade-in duration-300">
-                    <Avatar className="h-10 w-10 rounded-2xl bg-primary text-white border border-white/5 shadow-xl flex items-center justify-center">
-                      {React.createElement(personalityConfig[personality].icon, { className: "h-5 w-5" })}
+                  <div className="flex gap-4 animate-in fade-in duration-300">
+                    <Avatar className="h-9 w-9 rounded-xl bg-primary text-white border border-white/5 shadow-lg flex items-center justify-center">
+                      {React.createElement(personalityConfig[personality].icon, { className: "h-4 w-4" })}
                     </Avatar>
-                    <div className="bg-white/[0.04] px-7 py-5 rounded-[24px] rounded-tl-none border border-white/10 flex flex-col gap-3 min-w-[140px] backdrop-blur-sm">
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]" />
-                        <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]" />
-                        <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce" />
+                    <div className="bg-white/[0.05] px-6 py-4 rounded-[20px] rounded-tl-none border border-white/10 flex flex-col gap-2 min-w-[120px] backdrop-blur-sm">
+                      <div className="flex items-center gap-1">
+                        <span className="h-1 w-1 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]" />
+                        <span className="h-1 w-1 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]" />
+                        <span className="h-1 w-1 bg-primary rounded-full animate-bounce" />
                       </div>
-                      <span className="text-[9px] font-black text-primary/60 uppercase tracking-[0.2em]">Assistant thinking</span>
+                      <span className="text-[9px] font-bold text-primary/70 uppercase tracking-widest">Thinking</span>
                     </div>
                   </div>
                 )}
               </>
             ) : (
-              <div className="flex flex-col items-center justify-center py-20 text-center space-y-8 opacity-20">
-                <div className="p-12 bg-white/5 rounded-[40px] border border-white/5">
-                  <MessageSquare className="h-16 w-16 text-primary" />
+              <div className="flex flex-col items-center justify-center py-24 text-center space-y-6 opacity-30">
+                <div className="p-8 bg-white/5 rounded-[32px] border border-white/5">
+                  <MessageSquare className="h-12 w-12 text-primary" />
                 </div>
-                <div className="space-y-3">
-                  <h3 className="text-3xl font-black text-white tracking-tighter">Assistant Ready</h3>
+                <div className="space-y-2">
+                  <h3 className="text-2xl font-black text-white tracking-tight">How can I help you today?</h3>
                   <p className="text-sm font-medium text-muted-foreground max-w-xs mx-auto">
-                    Start a dialogue to receive personalized academic guidance.
+                    Choose a personality mode and start a conversation.
                   </p>
                 </div>
               </div>
@@ -259,46 +258,43 @@ export default function AiAssistantPage() {
           </div>
         </ScrollArea>
 
-        {/* Premium Input Terminal */}
-        <div className="p-8 border-t border-white/5 bg-black/40 shrink-0 relative z-10 backdrop-blur-xl">
+        {/* Chat Input */}
+        <div className="p-8 border-t border-white/5 bg-black/20 shrink-0 relative z-10 backdrop-blur-xl">
           <form 
             onSubmit={handleSend} 
             className="relative group max-w-3xl mx-auto"
           >
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-cyan-500/20 rounded-[32px] blur opacity-0 group-focus-within:opacity-100 transition duration-1000 group-hover:duration-200" />
+            <div className="absolute -inset-1 bg-gradient-to-r from-primary/10 to-blue-500/10 rounded-[28px] blur opacity-0 group-focus-within:opacity-100 transition duration-500" />
             
-            <div className="relative bg-white/[0.03] hover:bg-white/[0.06] transition-all rounded-[28px] border border-white/10 p-2 flex items-center gap-4 shadow-2xl">
-              <div className="flex items-center justify-center h-12 w-12 rounded-2xl text-white/20 group-focus-within:text-primary transition-colors ml-2">
-                <Sparkles className="h-6 w-6" />
+            <div className="relative bg-white/[0.03] transition-all rounded-[24px] border border-white/10 p-1.5 flex items-center gap-3">
+              <div className="flex items-center justify-center h-10 w-10 rounded-xl text-white/20 group-focus-within:text-primary transition-colors ml-2">
+                <Sparkles className="h-5 w-5" />
               </div>
               
               <Input 
-                placeholder={`Ask the ${personality} something...`} 
+                placeholder={`Message the ${personalityConfig[personality].label}...`} 
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 disabled={isTyping}
-                className="flex-1 h-14 bg-transparent border-none text-white text-lg placeholder:text-white/20 focus-visible:ring-0 focus-visible:ring-offset-0 px-2 font-medium"
+                className="flex-1 h-12 bg-transparent border-none text-white text-base placeholder:text-white/30 focus-visible:ring-0 focus-visible:ring-offset-0 px-1 font-medium"
               />
 
               <Button 
                 type="submit" 
                 disabled={!input.trim() || isTyping}
-                className="h-14 px-8 rounded-2xl font-black transition-all shadow-xl active:scale-95 group/send"
+                className="h-12 px-6 rounded-xl font-bold transition-all shadow-lg active:scale-95"
               >
                 {isTyping ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <>
-                    <span className="hidden sm:inline mr-3">Send Message</span>
-                    <Send className="h-5 w-5 group-hover/send:translate-x-1 group-hover/send:-translate-y-1 transition-transform" />
+                    <span className="hidden sm:inline mr-2">Send</span>
+                    <Send className="h-4 w-4" />
                   </>
                 )}
               </Button>
             </div>
           </form>
-          <p className="mt-5 text-[8px] font-black uppercase tracking-[0.4em] text-center text-white/10">
-            Encrypted Academic Link Established
-          </p>
         </div>
       </div>
     </div>
