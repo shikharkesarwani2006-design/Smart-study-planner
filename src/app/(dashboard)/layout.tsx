@@ -149,14 +149,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </SidebarContent>
 
           <SidebarFooter className="p-6 border-t border-white/5 bg-white/[0.02]">
-            <SidebarMenu>
+            <SidebarMenu className="mt-8">
               <SidebarMenuItem>
                 <SidebarMenuButton 
                   onClick={handleLogout} 
                   className="h-12 rounded-2xl text-destructive/60 hover:bg-destructive/10 hover:text-destructive font-black text-[9px] uppercase tracking-[0.3em] transition-all duration-300 group/logout"
                 >
                   <LogOut className="h-4 w-4 mr-3 transition-transform group-hover/logout:-translate-x-1" />
-                  Terminate Session
+                  Logout
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
