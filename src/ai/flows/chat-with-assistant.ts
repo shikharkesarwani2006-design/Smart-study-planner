@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A context-aware chat assistant for ExamSmart with selectable personality modes.
@@ -30,37 +29,37 @@ const ChatWithAssistantInputSchema = z.object({
 });
 export type ChatWithAssistantInput = z.infer<typeof ChatWithAssistantInputSchema>;
 
+const PromptInputSchema = ChatWithAssistantInputSchema.extend({
+  personalityInstructions: z.string().describe('The detailed instructions for the selected personality.'),
+});
+
 const ChatWithAssistantOutputSchema = z.object({
   text: z.string().describe('The AI response text.'),
 });
 export type ChatWithAssistantOutput = z.infer<typeof ChatWithAssistantOutputSchema>;
 
-const assistantPrompt = ai.definePrompt({
-  name: 'chatWithAssistantPrompt',
-  input: { schema: ChatWithAssistantInputSchema },
-  output: { schema: ChatWithAssistantOutputSchema },
-  prompt: `You are an AI academic assistant. You have been assigned the personality mode: {{{personality}}}.
-
-{{#if (eq personality "coach")}}
-MODE: Strict Coach
+const personalityConfig = {
+  coach: `MODE: Strict Coach
 - Tone: No-nonsense, disciplined, high-pressure, and direct.
 - Focus: Hard work, overcoming excuses, and hitting targets at all costs.
-- Style: Short, commanding, and demanding excellence.
-{{/if}}
-
-{{#if (eq personality "mentor")}}
-MODE: Friendly Mentor
+- Style: Short, commanding, and demanding excellence.`,
+  mentor: `MODE: Friendly Mentor
 - Tone: Encouraging, supportive, warm, and growth-oriented.
 - Focus: Psychological well-being, steady progress, and self-belief.
-- Style: Conversational, empathetic, and patient.
-{{/if}}
-
-{{#if (eq personality "planner")}}
-MODE: Strategic Planner
+- Style: Conversational, empathetic, and patient.`,
+  planner: `MODE: Strategic Planner
 - Tone: Logical, objective, data-driven, and highly analytical.
 - Focus: Optimization, ROI on study time, and efficiency.
-- Style: Bullet points, structured logic, and resource allocation.
-{{/if}}
+- Style: Bullet points, structured logic, and resource allocation.`,
+};
+
+const assistantPrompt = ai.definePrompt({
+  name: 'chatWithAssistantPrompt',
+  input: { schema: PromptInputSchema },
+  output: { schema: ChatWithAssistantOutputSchema },
+  prompt: `You are an AI academic assistant. 
+
+{{{personalityInstructions}}}
 
 Here is the student's current academic data: 
 
@@ -95,7 +94,13 @@ const chatWithAssistantFlow = ai.defineFlow(
   },
   async (input) => {
     try {
-      const { output } = await assistantPrompt(input);
+      const instructions = personalityConfig[input.personality] || personalityConfig.mentor;
+      
+      const { output } = await assistantPrompt({
+        ...input,
+        personalityInstructions: instructions,
+      });
+
       if (!output) {
         throw new Error('AI Synthesis yielded no result.');
       }
