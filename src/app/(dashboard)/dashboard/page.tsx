@@ -40,7 +40,6 @@ export default function DashboardPage() {
   const { data: subjects, isLoading: subjectsLoading } = useCollection(subjectsQuery);
   const { data: stats, isLoading: statsLoading } = useDoc(statsDocRef);
 
-  // Streak Management Logic
   useEffect(() => {
     if (!stats || !statsDocRef || streakUpdated.current) return;
 
@@ -57,21 +56,18 @@ export default function DashboardPage() {
       const diffInDays = Math.floor((today.getTime() - lastActive.getTime()) / (1000 * 60 * 60 * 24));
 
       if (diffInDays === 1) {
-        // User returned exactly 1 day later, increment streak
         streakUpdated.current = true;
         await updateDoc(statsDocRef, {
           streak: (stats.streak || 0) + 1,
           lastActive: serverTimestamp()
         });
       } else if (diffInDays > 1) {
-        // User missed at least one day, reset streak to 1
         streakUpdated.current = true;
         await updateDoc(statsDocRef, {
           streak: 1,
           lastActive: serverTimestamp()
         });
       } else if (diffInDays === 0 && !stats.lastActive) {
-        // First time initialization if it wasn't set
         streakUpdated.current = true;
         await updateDoc(statsDocRef, {
           lastActive: serverTimestamp()
@@ -83,16 +79,19 @@ export default function DashboardPage() {
   }, [stats, statsDocRef]);
 
   if (subjectsLoading || statsLoading) return (
-    <div className="p-8 flex flex-col gap-6">
-      <div className="h-8 w-48 bg-slate-200 animate-pulse rounded-md" />
+    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
+      <div className="space-y-4">
+        <div className="h-4 w-24 bg-slate-200 animate-pulse rounded" />
+        <div className="h-10 w-64 bg-slate-200 animate-pulse rounded" />
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-32 rounded-xl bg-slate-100 animate-pulse border" />
+          <div key={i} className="h-40 rounded-2xl bg-slate-100 animate-pulse border shadow-sm" />
         ))}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 h-64 rounded-xl bg-slate-100 animate-pulse border" />
-        <div className="h-64 rounded-xl bg-slate-100 animate-pulse border" />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 h-80 rounded-2xl bg-slate-100 animate-pulse border shadow-sm" />
+        <div className="h-80 rounded-2xl bg-slate-100 animate-pulse border shadow-sm" />
       </div>
     </div>
   );
@@ -113,183 +112,178 @@ export default function DashboardPage() {
   const closestExamSubject = [...safeSubjects].sort((a, b) => calculateDaysLeft(a.exam_date) - calculateDaysLeft(b.exam_date))[0];
 
   return (
-    <div className="p-6 md:p-8 flex flex-col gap-8 max-w-7xl mx-auto">
-      <div className="flex flex-col gap-2">
+    <div className="p-6 md:p-8 space-y-10 max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <Badge variant="secondary" className="px-2 py-0.5 text-[10px] uppercase tracking-wider font-bold">
+          <Badge variant="outline" className="px-3 py-1 text-[10px] uppercase tracking-widest font-black border-primary/20 bg-primary/5 text-primary">
             Academic Pulse
           </Badge>
         </div>
-        <h1 className="text-4xl font-black font-headline tracking-tight text-slate-900">Welcome, Scholar</h1>
-        <p className="text-muted-foreground text-lg">Your intelligent overview for exam success.</p>
+        <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tight text-slate-900 dark:text-slate-50">Welcome, Scholar</h1>
+        <p className="text-muted-foreground text-lg max-w-2xl font-medium">Your intelligent workspace for academic excellence and exam preparation.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="relative overflow-hidden border-none shadow-lg bg-gradient-to-br from-primary to-blue-600 text-white">
+        <Card className="relative overflow-hidden border-none shadow-xl bg-gradient-to-br from-primary to-blue-700 text-white group hover:scale-[1.02] transition-transform">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-bold uppercase tracking-wider opacity-80">Preparation</CardTitle>
-            <TrendingUp className="h-5 w-5 opacity-80" />
+            <CardTitle className="text-xs font-black uppercase tracking-widest opacity-80">Preparation</CardTitle>
+            <TrendingUp className="h-5 w-5 opacity-80 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black">{overallProgress.toFixed(1)}%</div>
-            <Progress value={overallProgress} className="h-2 mt-4 bg-white/20" indicatorClassName="bg-white" />
-            <p className="text-[10px] mt-2 opacity-70 font-medium italic">Total completion across {safeSubjects.length} subjects</p>
+          <CardContent className="space-y-4">
+            <div className="text-4xl font-black">{overallProgress.toFixed(1)}%</div>
+            <Progress value={overallProgress} className="h-2.5 bg-white/20" indicatorClassName="bg-white" />
+            <p className="text-[10px] font-bold italic opacity-70">Across {safeSubjects.length} subjects</p>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-white">
+        <Card className="border-none shadow-xl bg-white dark:bg-slate-900 group hover:scale-[1.02] transition-transform">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Active Streak</CardTitle>
-            <div className="p-2 bg-orange-50 rounded-full">
-              <Flame className="h-5 w-5 text-orange-500" />
+            <CardTitle className="text-xs font-black text-muted-foreground uppercase tracking-widest">Active Streak</CardTitle>
+            <div className="p-2.5 bg-orange-50 dark:bg-orange-950/30 rounded-2xl">
+              <Flame className="h-5 w-5 text-orange-500 animate-pulse" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black text-slate-900">{stats?.streak || 0} Days</div>
-            <div className="flex items-center gap-1 mt-2 text-xs font-semibold text-orange-600">
-              <ArrowUpRight className="h-3 w-3" />
-              Consistency is key
+            <div className="text-4xl font-black text-slate-900 dark:text-slate-50">{stats?.streak || 0} Days</div>
+            <div className="flex items-center gap-1.5 mt-3 text-xs font-black text-orange-600 dark:text-orange-400">
+              <ArrowUpRight className="h-3.5 w-3.5" />
+              Keep the fire burning
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-white overflow-hidden group">
+        <Card className="border-none shadow-xl bg-white dark:bg-slate-900 group hover:scale-[1.02] transition-transform">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Growth Level</CardTitle>
-            <div className="p-2 bg-yellow-50 rounded-full group-hover:bg-yellow-100 transition-colors">
+            <CardTitle className="text-xs font-black text-muted-foreground uppercase tracking-widest">Growth Rank</CardTitle>
+            <div className="p-2.5 bg-yellow-50 dark:bg-yellow-950/30 rounded-2xl">
               <Trophy className="h-5 w-5 text-yellow-500" />
             </div>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-slate-900">Rank {stats?.level || 1}</span>
-            </div>
-            <div className="space-y-1.5">
+          <CardContent className="space-y-4">
+            <div className="text-4xl font-black text-slate-900 dark:text-slate-50">Level {stats?.level || 1}</div>
+            <div className="space-y-2">
               <div className="flex justify-between items-center text-[10px] font-black text-muted-foreground uppercase tracking-tighter">
                 <span>{stats?.xp || 0} XP</span>
-                <span>100 XP TO RANK {(stats?.level || 1) + 1}</span>
+                <span>{100 - (stats?.xp || 0)} XP TO NEXT</span>
               </div>
-              <Progress value={stats?.xp || 0} className="h-2" indicatorClassName="bg-yellow-500" />
+              <Progress value={stats?.xp || 0} className="h-2.5" indicatorClassName="bg-yellow-500" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-white">
+        <Card className="border-none shadow-xl bg-white dark:bg-slate-900 group hover:scale-[1.02] transition-transform">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Active Subjects</CardTitle>
-            <div className="p-2 bg-secondary/10 rounded-full text-secondary">
-              <BookOpen className="h-5 w-5" />
+            <CardTitle className="text-xs font-black text-muted-foreground uppercase tracking-widest">Total Subjects</CardTitle>
+            <div className="p-2.5 bg-primary/5 dark:bg-primary/10 rounded-2xl">
+              <BookOpen className="h-5 w-5 text-primary" />
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black text-slate-900">{safeSubjects.length}</div>
-            <Link href="/subjects/add" className="text-xs text-primary font-bold hover:underline mt-2 inline-block">
-              + Register New Subject
+          <CardContent className="space-y-4">
+            <div className="text-4xl font-black text-slate-900 dark:text-slate-50">{safeSubjects.length}</div>
+            <Link href="/subjects/add" className="inline-flex items-center gap-2 text-xs text-primary font-black hover:underline group">
+              Register New 
+              <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
             </Link>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 shadow-xl border-slate-100 bg-white">
-          <CardHeader>
+        <Card className="lg:col-span-2 shadow-2xl border-none bg-white dark:bg-slate-900 overflow-hidden">
+          <CardHeader className="border-b border-slate-50 dark:border-slate-800 pb-6">
             <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-xl font-black font-headline text-slate-900">Priority Insights</CardTitle>
-                <CardDescription>Automated detection of study bottlenecks</CardDescription>
+              <div className="space-y-1">
+                <CardTitle className="text-2xl font-black font-headline text-slate-900 dark:text-slate-50">Strategic Insights</CardTitle>
+                <CardDescription className="text-base font-medium">Critical focus areas identified by our analysis engine</CardDescription>
               </div>
-              <Zap className="h-6 w-6 text-primary fill-primary/20" />
+              <Zap className="h-7 w-7 text-primary fill-primary/20" />
             </div>
           </CardHeader>
-          <CardContent className="grid gap-6 sm:grid-cols-3">
-            <div className="p-5 rounded-2xl border-2 border-slate-50 bg-slate-50/30 flex flex-col gap-3 group hover:border-destructive/20 transition-all">
-              <div className="p-2 bg-white rounded-lg shadow-sm w-fit">
-                <Target className="h-4 w-4 text-destructive" />
+          <CardContent className="p-6 md:p-8 grid gap-8 sm:grid-cols-3">
+            <div className="p-6 rounded-3xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col gap-4 group hover:border-destructive/30 transition-all hover:bg-white dark:hover:bg-slate-800/40">
+              <div className="p-3 bg-white dark:bg-slate-800 rounded-2xl shadow-sm w-fit group-hover:scale-110 transition-transform">
+                <Target className="h-5 w-5 text-destructive" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Weakest Link</span>
-                <p className="font-bold text-slate-900 truncate">{weakestSubject?.name || "None"}</p>
+                <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest block mb-1">Weakest Subject</span>
+                <p className="font-black text-lg text-slate-900 dark:text-slate-50 leading-tight">{weakestSubject?.name || "None Ready"}</p>
               </div>
               {weakestSubject && (
-                <div className="flex items-center gap-1.5">
-                  <Badge variant="destructive" className="px-1.5 py-0 text-[9px] font-black">LOW PROGRESS</Badge>
-                </div>
+                <Badge variant="destructive" className="w-fit text-[9px] font-black px-2 py-0.5">PRIORITY 1</Badge>
               )}
             </div>
 
-            <div className="p-5 rounded-2xl border-2 border-slate-50 bg-slate-50/30 flex flex-col gap-3 group hover:border-primary/20 transition-all">
-              <div className="p-2 bg-white rounded-lg shadow-sm w-fit">
-                <AlertTriangle className="h-4 w-4 text-primary" />
+            <div className="p-6 rounded-3xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col gap-4 group hover:border-primary/30 transition-all hover:bg-white dark:hover:bg-slate-800/40">
+              <div className="p-3 bg-white dark:bg-slate-800 rounded-2xl shadow-sm w-fit group-hover:scale-110 transition-transform">
+                <AlertTriangle className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Peak Stress</span>
-                <p className="font-bold text-slate-900 truncate">{highestStressSubject?.name || "None"}</p>
+                <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest block mb-1">Highest Stress</span>
+                <p className="font-black text-lg text-slate-900 dark:text-slate-50 leading-tight">{highestStressSubject?.name || "None Ready"}</p>
               </div>
               {highestStressSubject && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-primary">Score: {calculateStress(highestStressSubject).toFixed(1)}</span>
-                </div>
+                <p className="text-xs font-black text-primary">Score: {calculateStress(highestStressSubject).toFixed(1)}</p>
               )}
             </div>
 
-            <div className="p-5 rounded-2xl border-2 border-slate-50 bg-slate-50/30 flex flex-col gap-3 group hover:border-secondary/20 transition-all">
-              <div className="p-2 bg-white rounded-lg shadow-sm w-fit">
-                <Calendar className="h-4 w-4 text-secondary" />
+            <div className="p-6 rounded-3xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 flex flex-col gap-4 group hover:border-secondary/30 transition-all hover:bg-white dark:hover:bg-slate-800/40">
+              <div className="p-3 bg-white dark:bg-slate-800 rounded-2xl shadow-sm w-fit group-hover:scale-110 transition-transform">
+                <Calendar className="h-5 w-5 text-secondary" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Next Milestone</span>
-                <p className="font-bold text-slate-900 truncate">{closestExamSubject?.name || "None"}</p>
+                <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest block mb-1">Next Exam</span>
+                <p className="font-black text-lg text-slate-900 dark:text-slate-50 leading-tight">{closestExamSubject?.name || "None Ready"}</p>
               </div>
               {closestExamSubject && (
-                <div className="flex items-center gap-1.5">
-                  <Badge variant="secondary" className="px-1.5 py-0 text-[9px] font-black">
-                    {calculateDaysLeft(closestExamSubject.exam_date)} DAYS LEFT
-                  </Badge>
-                </div>
+                <Badge variant="secondary" className="w-fit text-[9px] font-black px-2 py-0.5">
+                  {calculateDaysLeft(closestExamSubject.exam_date)} DAYS
+                </Badge>
               )}
             </div>
           </CardContent>
         </Card>
 
-        <Card className="shadow-xl border-slate-100 bg-white overflow-hidden">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-xl font-black font-headline text-slate-900">Study Roadmap</CardTitle>
-            <CardDescription>Recent progress per subject</CardDescription>
+        <Card className="shadow-2xl border-none bg-white dark:bg-slate-900 overflow-hidden">
+          <CardHeader className="border-b border-slate-50 dark:border-slate-800">
+            <CardTitle className="text-2xl font-black font-headline text-slate-900 dark:text-slate-50">Roadmap</CardTitle>
+            <CardDescription className="text-base font-medium">Progress tracking</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-5">
+          <CardContent className="p-6 flex flex-col gap-6">
             {safeSubjects.length === 0 ? (
-              <div className="text-center py-10">
-                <div className="mb-4 inline-flex p-3 bg-slate-50 rounded-full">
-                  <BookOpen className="h-6 w-6 text-slate-300" />
+              <div className="text-center py-12 flex flex-col items-center">
+                <div className="p-5 bg-slate-50 dark:bg-slate-800 rounded-full mb-4">
+                  <BookOpen className="h-10 w-10 text-slate-300 dark:text-slate-600" />
                 </div>
-                <p className="text-sm text-muted-foreground font-medium mb-4">No subjects added yet.</p>
+                <p className="text-sm font-bold text-muted-foreground mb-6">No academic data available yet.</p>
                 <Link href="/subjects/add">
-                  <Button size="sm" className="rounded-full shadow-md">Add First Subject</Button>
+                  <Button size="lg" className="rounded-2xl font-black shadow-lg">Start Planning</Button>
                 </Link>
               </div>
             ) : (
-              safeSubjects.slice(0, 4).map(subject => {
-                const progress = (subject.completed_topics / subject.total_topics) * 100 || 0;
-                return (
-                  <div key={subject.id} className="flex flex-col gap-2">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-bold text-slate-700 truncate max-w-[150px]">{subject.name}</span>
-                      <span className="text-[10px] font-black text-primary bg-primary/5 px-2 py-0.5 rounded-full">
-                        {Math.round(progress)}%
-                      </span>
+              <div className="space-y-6">
+                {safeSubjects.slice(0, 5).map(subject => {
+                  const progress = (subject.completed_topics / subject.total_topics) * 100 || 0;
+                  return (
+                    <div key={subject.id} className="space-y-2 group">
+                      <div className="flex justify-between items-center px-1">
+                        <span className="text-sm font-black text-slate-700 dark:text-slate-300 truncate max-w-[160px]">{subject.name}</span>
+                        <span className="text-[10px] font-black text-primary bg-primary/5 dark:bg-primary/10 px-2.5 py-1 rounded-full border border-primary/10">
+                          {Math.round(progress)}%
+                        </span>
+                      </div>
+                      <Progress value={progress} className="h-2" indicatorClassName="bg-primary" />
                     </div>
-                    <Progress value={progress} className="h-1.5" />
-                  </div>
-                );
-              })
+                  );
+                })}
+              </div>
             )}
             {safeSubjects.length > 0 && (
-              <Link href="/progress" className="mt-2">
-                <Button variant="outline" size="sm" className="w-full rounded-xl border-slate-200 hover:bg-slate-50 group font-bold">
+              <Button variant="outline" size="lg" asChild className="mt-4 rounded-2xl border-slate-200 dark:border-slate-800 font-black group">
+                <Link href="/progress">
                   Analyze Full Progress 
-                  <ChevronRight className="h-4 w-4 ml-1 group-hover:translate-x-0.5 transition-transform" />
-                </Button>
-              </Link>
+                  <ChevronRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </Button>
             )}
           </CardContent>
         </Card>

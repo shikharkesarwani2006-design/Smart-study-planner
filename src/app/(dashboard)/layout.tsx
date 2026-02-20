@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -27,7 +26,8 @@ import {
   BrainCircuit, 
   PlusCircle, 
   Target,
-  FileText
+  FileText,
+  Loader2
 } from "lucide-react";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
@@ -56,10 +56,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (isUserLoading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-4">
-          <BrainCircuit className="h-12 w-12 text-primary animate-pulse" />
-          <p className="text-muted-foreground font-medium">Initializing your workspace...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <BrainCircuit className="h-16 w-16 text-primary animate-pulse mb-6" />
+        <div className="flex items-center gap-2 text-slate-500 font-bold tracking-widest uppercase text-xs">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Synchronizing Workspace
         </div>
       </div>
     );
@@ -72,29 +73,31 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 w-full transition-colors duration-300">
-        <Sidebar className="border-r shadow-sm dark:bg-slate-900">
-          <SidebarHeader className="p-6">
-            <Link href="/dashboard" className="flex items-center gap-2">
-              <BrainCircuit className="h-7 w-7 text-primary" />
-              <span className="text-xl font-bold text-primary font-headline">ExamSmart</span>
+      <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 w-full transition-colors duration-500 overflow-hidden">
+        <Sidebar className="border-r border-slate-200 dark:border-slate-800 shadow-sm dark:bg-slate-900">
+          <SidebarHeader className="p-8">
+            <Link href="/dashboard" className="flex items-center gap-3 group">
+              <div className="p-2 bg-primary rounded-2xl shadow-lg shadow-primary/20 group-hover:rotate-12 transition-transform">
+                <BrainCircuit className="h-6 w-6 text-white" />
+              </div>
+              <span className="text-2xl font-black text-slate-900 dark:text-slate-50 font-headline tracking-tighter">ExamSmart</span>
             </Link>
           </SidebarHeader>
-          <SidebarContent>
+          <SidebarContent className="px-4">
             <SidebarGroup>
-              <SidebarGroupLabel className="dark:text-slate-400">Navigation</SidebarGroupLabel>
+              <SidebarGroupLabel className="px-4 mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Main Navigation</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>
+                <SidebarMenu className="gap-2">
                   {navItems.map((item) => (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton 
                         asChild 
                         isActive={pathname === item.href}
                         tooltip={item.label}
-                        className="dark:text-slate-300 dark:hover:bg-slate-800"
+                        className="h-11 rounded-2xl px-4 transition-all data-[active=true]:bg-primary data-[active=true]:text-white dark:data-[active=true]:text-white font-bold"
                       >
                         <Link href={item.href}>
-                          <item.icon className="h-5 w-5" />
+                          <item.icon className="h-5 w-5 mr-3" />
                           <span>{item.label}</span>
                         </Link>
                       </SidebarMenuButton>
@@ -104,32 +107,40 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
-          <SidebarFooter className="p-4">
+          <SidebarFooter className="p-6 border-t border-slate-50 dark:border-slate-800">
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton onClick={handleLogout} className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                  <LogOut className="h-5 w-5" />
-                  <span>Logout</span>
+                <SidebarMenuButton 
+                  onClick={handleLogout} 
+                  className="h-12 rounded-2xl text-destructive hover:bg-destructive/10 dark:hover:bg-destructive/20 font-black transition-colors"
+                >
+                  <LogOut className="h-5 w-5 mr-3" />
+                  <span>Terminate Session</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
-        <SidebarInset className="flex flex-col">
-          <header className="flex h-16 items-center border-b px-6 bg-white dark:bg-slate-900 shrink-0 sticky top-0 z-10 transition-colors duration-300">
-            <SidebarTrigger className="dark:text-slate-400" />
-            <div className="ml-4 font-semibold text-lg hidden sm:block dark:text-slate-100">
-              {navItems.find(item => item.href === pathname)?.label || "Planner"}
+        <SidebarInset className="flex flex-col overflow-hidden">
+          <header className="flex h-20 items-center border-b border-slate-100 dark:border-slate-800 px-8 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shrink-0 sticky top-0 z-50 transition-all">
+            <SidebarTrigger className="hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors" />
+            <div className="ml-6 font-black text-xl hidden sm:block text-slate-900 dark:text-slate-50 tracking-tight">
+              {navItems.find(item => item.href === pathname)?.label || "Workspace"}
             </div>
-            <div className="ml-auto flex items-center gap-4">
+            <div className="ml-auto flex items-center gap-6">
               <ThemeToggle />
-              <div className="text-sm font-medium text-muted-foreground hidden sm:block dark:text-slate-400">
-                {user.email}
+              <div className="flex flex-col items-end hidden md:flex">
+                <span className="text-xs font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Authenticated</span>
+                <span className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                  {user.email?.split('@')[0]}
+                </span>
               </div>
             </div>
           </header>
-          <main className="flex-1 overflow-auto bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-            {children}
+          <main className="flex-1 overflow-y-auto overflow-x-hidden bg-slate-50/50 dark:bg-slate-950 scroll-smooth">
+            <div className="animate-in fade-in duration-700 h-full">
+              {children}
+            </div>
           </main>
         </SidebarInset>
       </div>
