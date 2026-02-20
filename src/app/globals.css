@@ -5,33 +5,33 @@
 
 @layer base {
   :root {
-    --background: 224 71% 2%;
+    --background: 222 47% 7%;
     --foreground: 210 40% 98%;
-    --card: 224 71% 4%;
+    --card: 222 47% 9%;
     --card-foreground: 210 40% 98%;
-    --popover: 224 71% 4%;
+    --popover: 222 47% 9%;
     --popover-foreground: 210 40% 98%;
     --primary: 199 89% 48%;
     --primary-foreground: 210 40% 98%;
     --secondary: 217 91% 60%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 224 71% 8%;
+    --muted: 222 47% 12%;
     --muted-foreground: 215 20% 65%;
     --accent: 217 91% 60%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 224 71% 8%;
-    --input: 224 71% 8%;
+    --border: 222 47% 15%;
+    --input: 222 47% 15%;
     --ring: 199 89% 48%;
     --radius: 2rem;
-    --sidebar-background: 224 71% 2%;
+    --sidebar-background: 222 47% 5%;
     --sidebar-foreground: 215 20% 65%;
     --sidebar-primary: 199 89% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 224 71% 4%;
+    --sidebar-accent: 222 47% 8%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 224 71% 6%;
+    --sidebar-border: 222 47% 12%;
     --sidebar-ring: 199 89% 48%;
   }
 }
@@ -45,7 +45,7 @@
   }
 }
 
-/* Neural Startup Background */
+/* Neural Startup Background - Elevated Lightness */
 body::before {
   content: "";
   position: fixed;
@@ -54,9 +54,9 @@ body::before {
   width: 100%;
   height: 100%;
   background: 
-    radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 100% 100%, rgba(37, 99, 235, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 50% 50%, rgba(2, 4, 10, 1) 0%, rgba(2, 4, 10, 0.8) 100%);
+    radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 100% 100%, rgba(37, 99, 235, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 1) 0%, rgba(10, 15, 30, 0.95) 100%);
   z-index: -2;
 }
 
@@ -68,22 +68,22 @@ body::after {
   width: 100%;
   height: 100%;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  opacity: 0.02;
+  opacity: 0.03;
   pointer-events: none;
   z-index: -1;
 }
 
 .glass-morphism {
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(255, 255, 255, 0.025);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .glass-morphism:hover {
-  background: rgba(255, 255, 255, 0.025);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 .text-gradient {
@@ -95,8 +95,12 @@ body::after {
 }
 
 .hover-lift {
-  @apply transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.6)] hover:border-white/10;
-  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.hover-lift:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 40px 80px -20px rgba(0,0,0,0.6);
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 @keyframes float {
@@ -125,11 +129,11 @@ body::after {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.08);
   border-radius: 10px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(14, 165, 233, 0.2);
+  background: rgba(14, 165, 233, 0.25);
 }
 
 .font-headline {
