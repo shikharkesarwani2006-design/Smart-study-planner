@@ -143,6 +143,20 @@
         "backlogTopics",
         "lastUpdate"
       ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "A single message in the AI chat history for a user.",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "content", "timestamp"]
     }
   },
   "auth": {
@@ -191,6 +205,16 @@
             "$ref": "#/backend/entities/Subject"
           },
           "description": "Details for each academic subject."
+        }
+      },
+      {
+        "path": "users/{userId}/chat/{messageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Individual chat messages for study assistance."
         }
       }
     ]

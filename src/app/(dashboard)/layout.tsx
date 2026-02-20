@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect } from "react";
@@ -30,7 +31,8 @@ import {
   Loader2,
   CheckCircle2,
   Zap,
-  ChevronRight
+  ChevronRight,
+  MessageSquare
 } from "lucide-react";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
@@ -46,6 +48,7 @@ const navItems = [
   { icon: Zap, label: "Stress Meter", href: "/stress-meter" },
   { icon: BarChart2, label: "Analytics", href: "/analytics" },
   { icon: FileText, label: "Weekly Reflection", href: "/reflection" },
+  { icon: MessageSquare, label: "AI Assistant", href: "/ai-assistant" },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
