@@ -1,11 +1,9 @@
-
 "use client";
 
 import { useState } from "react";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, serverTimestamp } from "firebase/firestore";
-import { useAuth, useFirestore } from "@/firebase";
-import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { doc, serverTimestamp, getDoc } from "firebase/firestore";
+import { useAuth, useFirestore, setDocumentNonBlocking } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,28 +31,26 @@ export default function SignupPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // Create UserProfile document (Non-blocking)
-      // If document exists (unlikely in signup), {merge: true} ensures we don't overwrite other data
-      // technically fulfilling "do nothing if exists" for the requested fields
+      // Ensure user document exists (Do nothing if exists)
       const userProfileRef = doc(firestore, "users", user.uid);
-      const profileData = {
-        id: user.uid,
-        email: user.email,
-        created_at: serverTimestamp(),
-      };
-      setDocumentNonBlocking(userProfileRef, profileData, { merge: true });
+      const docSnap = await getDoc(userProfileRef);
+      if (!docSnap.exists()) {
+        setDocumentNonBlocking(userProfileRef, {
+          email: user.email,
+          created_at: serverTimestamp(),
+        }, { merge: true });
+      }
 
       // Initialize UserStats singleton (Non-blocking)
       const statsRef = doc(firestore, "users", user.uid, "stats", "main");
-      const statsData = {
+      setDocumentNonBlocking(statsRef, {
         id: "main",
         userId: user.uid,
         streak: 0,
         xp: 0,
         level: 1,
         lastActive: serverTimestamp(),
-      };
-      setDocumentNonBlocking(statsRef, statsData, { merge: true });
+      }, { merge: true });
 
       toast({
         title: "Account created",
