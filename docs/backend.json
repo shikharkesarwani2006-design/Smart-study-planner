@@ -28,6 +28,24 @@
         "created_at"
       ]
     },
+    "UserSettings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserSettings",
+      "type": "object",
+      "description": "Stores user-specific application preferences like theme settings.",
+      "properties": {
+        "theme": {
+          "type": "string",
+          "description": "The user's preferred color theme.",
+          "enum": ["light", "dark"]
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity."
+        }
+      },
+      "required": ["theme", "userId"]
+    },
     "UserStats": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserStats",
@@ -142,7 +160,17 @@
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores the core profile information for each user. The document ID `{userId}` corresponds to the Firebase Authentication UID, and the 'id' field within the document must match this UID for robust ownership validation."
+          "description": "Stores the core profile information for each user."
+        }
+      },
+      {
+        "path": "users/{userId}/settings/main",
+        "definition": {
+          "entityName": "UserSettings",
+          "schema": {
+            "$ref": "#/backend/entities/UserSettings"
+          },
+          "description": "User preference settings."
         }
       },
       {
@@ -152,13 +180,7 @@
           "schema": {
             "$ref": "#/backend/entities/UserStats"
           },
-          "description": "A singleton subcollection document storing statistical data for a specific user. The 'userId' field is denormalized within the document, matching the parent `{userId}` path parameter, ensuring authorization independence. The document ID 'main' signifies its unique status within the 'stats' subcollection.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to their Firebase Authentication UID."
-            }
-          ]
+          "description": "Statistical data for a specific user."
         }
       },
       {
@@ -168,20 +190,9 @@
           "schema": {
             "$ref": "#/backend/entities/Subject"
           },
-          "description": "Stores details for each academic subject associated with a user. The 'userId' field is denormalized within the document, matching the parent `{userId}` path parameter, ensuring authorization independence for each subject document.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, corresponding to their Firebase Authentication UID."
-            },
-            {
-              "name": "subjectId",
-              "description": "The unique identifier for a specific subject belonging to the user."
-            }
-          ]
+          "description": "Details for each academic subject."
         }
       }
-    ],
-    "reasoning": "The Firestore structure is designed around strict user data isolation, leveraging path-based ownership to ensure high security and simplify access control rules. Each user's data resides under their unique Firebase Authentication UID, preventing cross-user data leakage and making authorization explicit. The core principle of Authorization Independence is achieved by mandating that any subcollection document, such as 'UserStats' or 'Subject', explicitly includes the 'userId' field, which matches the parent document's ID and the authenticated user's UID. This denormalization means that security rules can always evaluate authorization based on data present in the `request.auth.uid` and the current document's path or fields, eliminating the need for expensive and complex `get()` calls to parent documents. This approach also supports atomic operations like transactions and batch writes, as authorization can be verified for each document write without dependency on other documents' state.\n\nQueryability and Authorization (QAPs) are robustly supported through structural segregation. All documents within a user's `/users/{userId}/subjects` subcollection inherently belong to that specific user. Therefore, when a user queries for their subjects, the `list` operation is implicitly scoped to their private data by the `userId` in the path. This design avoids the anti-pattern of security rules acting as data filters (QAPs), as the data itself is already segregated by owner. Rules can simply `allow list: if request.auth.uid == userId;` without concerns about exposing other users' data. Similarly, `users/{userId}/stats/main` is a singleton document under a user's path, making access control straightforward and preventing any unauthorized list operations.\n\nConsistency is maintained by using descriptive wildcards like `{userId}` and `{subjectId}` and enforcing denormalized `userId` fields in all user-specific subcollection documents. This makes the data model predictable and debuggable. The use of a dedicated 'status' field (though not heavily used in these entities, the principle is applied to other fields like 'completedTopics' or 'backlogTopics') ensures explicit state modeling, preventing ambiguity."
+    ]
   }
 }

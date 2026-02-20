@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect } from "react";
@@ -30,6 +31,7 @@ import {
 } from "lucide-react";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
@@ -70,8 +72,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen bg-slate-50 w-full">
-        <Sidebar className="border-r shadow-sm">
+      <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 w-full transition-colors duration-300">
+        <Sidebar className="border-r shadow-sm dark:bg-slate-900">
           <SidebarHeader className="p-6">
             <Link href="/dashboard" className="flex items-center gap-2">
               <BrainCircuit className="h-7 w-7 text-primary" />
@@ -80,7 +82,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+              <SidebarGroupLabel className="dark:text-slate-400">Navigation</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {navItems.map((item) => (
@@ -89,6 +91,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         asChild 
                         isActive={pathname === item.href}
                         tooltip={item.label}
+                        className="dark:text-slate-300 dark:hover:bg-slate-800"
                       >
                         <Link href={item.href}>
                           <item.icon className="h-5 w-5" />
@@ -113,18 +116,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </SidebarFooter>
         </Sidebar>
         <SidebarInset className="flex flex-col">
-          <header className="flex h-16 items-center border-b px-6 bg-white shrink-0 sticky top-0 z-10">
-            <SidebarTrigger />
-            <div className="ml-4 font-semibold text-lg hidden sm:block">
+          <header className="flex h-16 items-center border-b px-6 bg-white dark:bg-slate-900 shrink-0 sticky top-0 z-10 transition-colors duration-300">
+            <SidebarTrigger className="dark:text-slate-400" />
+            <div className="ml-4 font-semibold text-lg hidden sm:block dark:text-slate-100">
               {navItems.find(item => item.href === pathname)?.label || "Planner"}
             </div>
             <div className="ml-auto flex items-center gap-4">
-              <div className="text-sm font-medium text-muted-foreground hidden sm:block">
+              <ThemeToggle />
+              <div className="text-sm font-medium text-muted-foreground hidden sm:block dark:text-slate-400">
                 {user.email}
               </div>
             </div>
           </header>
-          <main className="flex-1 overflow-auto">
+          <main className="flex-1 overflow-auto bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
             {children}
           </main>
         </SidebarInset>
