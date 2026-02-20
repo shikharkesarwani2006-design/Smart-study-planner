@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A context-aware chat assistant for ExamSmart.
+ * @fileOverview A context-aware chat assistant for ExamSmart with selectable personality modes.
  *
  * - chatWithAssistant - A function that handles the AI chat process.
  * - ChatWithAssistantInput - The input type for the chatWithAssistant function.
@@ -20,6 +20,7 @@ const SubjectContextSchema = z.object({
 const ChatWithAssistantInputSchema = z.object({
   message: z.string().describe('The user message to respond to.'),
   subjects: z.array(SubjectContextSchema).describe('The user\'s current subject context for personalized advice.'),
+  personality: z.enum(['coach', 'mentor', 'planner']).default('mentor').describe('The personality mode for the AI assistant.'),
   history: z.array(z.object({
     role: z.enum(['user', 'assistant']),
     content: z.string(),
@@ -40,7 +41,29 @@ const prompt = ai.definePrompt({
   name: 'chatWithAssistantPrompt',
   input: { schema: ChatWithAssistantInputSchema },
   output: { schema: ChatWithAssistantOutputSchema },
-  prompt: `You are an AI academic mentor. 
+  prompt: `You are an AI academic assistant. You have been assigned the personality mode: {{{personality}}}.
+
+{{#if (eq personality "coach")}}
+MODE: Strict Coach
+- Tone: No-nonsense, disciplined, high-pressure, and direct.
+- Focus: Hard work, overcoming excuses, and hitting targets at all costs.
+- Style: Short, commanding, and demanding excellence.
+{{/if}}
+
+{{#if (eq personality "mentor")}}
+MODE: Friendly Mentor
+- Tone: Encouraging, supportive, warm, and growth-oriented.
+- Focus: Psychological well-being, steady progress, and self-belief.
+- Style: Conversational, empathetic, and patient.
+{{/if}}
+
+{{#if (eq personality "planner")}}
+MODE: Strategic Planner
+- Tone: Logical, objective, data-driven, and highly analytical.
+- Focus: Optimization, ROI on study time, and efficiency.
+- Style: Bullet points, structured logic, and resource allocation.
+{{/if}}
+
 Here is the student's current academic data: 
 
 {{#each subjects}}
@@ -51,11 +74,10 @@ Here is the student's current academic data:
 {{/each}}
 
 Guidelines:
-1. You are a professional academic mentor focused on student success.
-2. Give strategic advice based on the mastery levels, stress levels, and proximity to exams provided above.
-3. If a student is stressed or has a deadline very close, provide calming but actionable study strategies.
-4. Keep the tone encouraging, high-performance, and insightful.
-5. Be concise but structured in your responses.
+1. Always stay in character based on the personality mode specified.
+2. Give strategic advice based on the mastery levels, stress levels, and proximity to exams.
+3. Keep the tone insightful.
+4. Be concise but structured.
 
 Recent History:
 {{#each history}}
