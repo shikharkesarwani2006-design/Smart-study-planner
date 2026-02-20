@@ -50,7 +50,7 @@ const navItems = [
   { icon: Zap, label: "Stress Pulse", href: "/stress-meter" },
   { icon: BarChart2, label: "Intelligence", href: "/analytics" },
   { icon: FileText, label: "Strategic Review", href: "/reflection" },
-  { icon: MessageSquare, label: "AI Oracle", href: "/ai-assistant" },
+  { icon: MessageSquare, label: "AI Assistant", href: "/ai-assistant" },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -89,7 +89,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <SidebarProvider>
       <div className="flex min-h-screen bg-background w-full selection:bg-primary/30">
         <Sidebar className="border-r border-white/5 bg-black/40 backdrop-blur-3xl transition-all duration-300">
-          <SidebarHeader className="p-8 pb-8">
+          <SidebarHeader className="p-8 pb-4">
             <Link href="/dashboard" className="flex flex-col gap-6 group">
               <div className="flex items-center gap-4">
                 <div className="relative">
@@ -100,22 +100,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </div>
                 <div className="flex flex-col">
                   <span className="text-2xl font-black text-white font-headline tracking-tighter leading-none">ExamSmart</span>
-                  <span className="text-[8px] font-black text-primary/60 uppercase tracking-[0.6em] mt-1.5 font-body">Funded v2.5.0</span>
+                  <span className="text-[8px] font-black text-primary/60 uppercase tracking-[0.6em] mt-1.5 font-body">v2.5.0</span>
                 </div>
               </div>
               
               <div className="glass-morphism rounded-2xl p-4 flex items-center gap-3 bg-white/[0.02]">
                 <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,1)]" />
-                <span className="text-[9px] font-black text-white/40 uppercase tracking-[0.4em]">Neural Link: Active</span>
+                <span className="text-[9px] font-black text-white/40 uppercase tracking-[0.4em]">Ready</span>
               </div>
             </Link>
           </SidebarHeader>
 
-          <SidebarContent className="px-6 py-10">
-            <SidebarGroup>
-              <SidebarGroupLabel className="px-2 mb-8 text-[9px] font-black uppercase tracking-[0.6em] text-primary/60">Mainframe Ops</SidebarGroupLabel>
+          <SidebarContent className="px-6 py-4 flex flex-col">
+            <SidebarGroup className="flex-1">
+              <SidebarGroupLabel className="px-2 mb-6 text-[9px] font-black uppercase tracking-[0.6em] text-primary/60">Mainframe Ops</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu className="gap-4">
+                <SidebarMenu className="gap-3">
                   {navItems.map((item) => (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton 
@@ -144,28 +144,28 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-          </SidebarContent>
 
-          <SidebarFooter className="p-8 border-t border-white/5 bg-white/[0.02]">
-            <SidebarMenu className="mt-8">
-              <SidebarMenuItem>
-                <SidebarMenuButton 
-                  onClick={handleLogout} 
-                  className="h-12 rounded-2xl text-destructive/60 hover:bg-destructive/10 hover:text-destructive font-black text-[9px] uppercase tracking-[0.3em] transition-all duration-300 group/logout mt-auto"
-                >
-                  <LogOut className="h-4 w-4 mr-3 transition-transform group-hover/logout:-translate-x-1" />
-                  Logout
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-            
-            <div className="mt-8 pt-6 flex items-center justify-between border-t border-white/5 opacity-20">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span className="text-[7px] font-black uppercase tracking-[0.4em]">Secure Deployment</span>
+            <SidebarGroup className="mt-auto pt-8 border-t border-white/5">
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton 
+                    onClick={handleLogout} 
+                    className="h-12 rounded-2xl text-destructive/60 hover:bg-destructive/10 hover:text-destructive font-black text-[9px] uppercase tracking-[0.3em] transition-all duration-300 group/logout"
+                  >
+                    <LogOut className="h-4 w-4 mr-3 transition-transform group-hover/logout:-translate-x-1" />
+                    Logout
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+              
+              <div className="mt-6 flex items-center justify-between opacity-20">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-3 w-3" />
+                  <span className="text-[7px] font-black uppercase tracking-[0.4em]">Secure Deployment</span>
+                </div>
               </div>
-            </div>
-          </SidebarFooter>
+            </SidebarGroup>
+          </SidebarContent>
         </Sidebar>
 
         <SidebarInset className="flex flex-col bg-transparent relative">
@@ -175,9 +175,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="flex items-center gap-8">
               <SidebarTrigger className="hover:bg-white/5 text-muted-foreground hover:text-primary rounded-xl h-10 w-10 transition-all duration-300" />
               <div className="flex flex-col">
-                <div className="text-[9px] font-black text-primary/40 uppercase tracking-[0.4em] mb-1 font-body leading-none">Global Terminal</div>
+                <div className="text-[9px] font-black text-primary/40 uppercase tracking-[0.4em] mb-1 font-body leading-none">Mainframe</div>
                 <div className="text-xs font-black text-white tracking-tight uppercase tracking-widest">
-                  {navItems.find(item => item.href === pathname)?.label || "Mainframe"}
+                  {navItems.find(item => item.href === pathname)?.label || "Workspace"}
                 </div>
               </div>
             </div>
@@ -185,7 +185,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="ml-auto flex items-center gap-8">
               <div className="hidden xl:flex items-center gap-3 px-4 py-2 rounded-full glass-morphism border-white/5 bg-white/[0.01]">
                 <Activity className="h-3.5 w-3.5 text-emerald-500 animate-pulse" />
-                <span className="text-[9px] font-black text-white/20 uppercase tracking-[0.4em]">Integrity: 100% Sync</span>
+                <span className="text-[9px] font-black text-white/20 uppercase tracking-[0.4em]">100% Sync</span>
               </div>
               
               <ThemeToggle />
