@@ -1,37 +1,36 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 222 47% 7%;
+    --background: 222 47% 10%;
     --foreground: 210 40% 98%;
-    --card: 222 47% 9%;
+    --card: 222 47% 12%;
     --card-foreground: 210 40% 98%;
-    --popover: 222 47% 9%;
+    --popover: 222 47% 12%;
     --popover-foreground: 210 40% 98%;
     --primary: 199 89% 48%;
     --primary-foreground: 210 40% 98%;
     --secondary: 217 91% 60%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 222 47% 12%;
+    --muted: 222 47% 15%;
     --muted-foreground: 215 20% 65%;
     --accent: 217 91% 60%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 222 47% 15%;
-    --input: 222 47% 15%;
+    --border: 222 47% 18%;
+    --input: 222 47% 18%;
     --ring: 199 89% 48%;
     --radius: 2rem;
-    --sidebar-background: 222 47% 5%;
+    --sidebar-background: 222 47% 8%;
     --sidebar-foreground: 215 20% 65%;
     --sidebar-primary: 199 89% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 47% 8%;
+    --sidebar-accent: 222 47% 11%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 222 47% 12%;
+    --sidebar-border: 222 47% 15%;
     --sidebar-ring: 199 89% 48%;
   }
 }
@@ -45,7 +44,7 @@
   }
 }
 
-/* Neural Startup Background - Elevated Lightness */
+/* Neural Startup Background - Refined Elevated Lightness */
 body::before {
   content: "";
   position: fixed;
@@ -54,9 +53,9 @@ body::before {
   width: 100%;
   height: 100%;
   background: 
-    radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.12) 0%, transparent 50%),
-    radial-gradient(circle at 100% 100%, rgba(37, 99, 235, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 1) 0%, rgba(10, 15, 30, 0.95) 100%);
+    radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 100% 100%, rgba(37, 99, 235, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(20, 30, 55, 1) 0%, rgba(15, 20, 35, 0.95) 100%);
   z-index: -2;
 }
 
@@ -74,16 +73,16 @@ body::after {
 }
 
 .glass-morphism {
-  background: rgba(255, 255, 255, 0.025);
+  background: rgba(255, 255, 255, 0.035);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .glass-morphism:hover {
-  background: rgba(255, 255, 255, 0.035);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .text-gradient {

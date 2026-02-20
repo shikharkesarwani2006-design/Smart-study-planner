@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -31,13 +30,13 @@ export default function LandingPage() {
   }, [user, isUserLoading, router]);
 
   if (isUserLoading) return (
-    <div className="min-h-screen flex items-center justify-center bg-[#02040a]">
+    <div className="min-h-screen flex items-center justify-center bg-background">
       <BrainCircuit className="h-12 w-12 text-primary animate-pulse" />
     </div>
   );
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#02040a] text-foreground selection:bg-primary/30 page-transition">
+    <div className="flex flex-col min-h-screen bg-background text-foreground selection:bg-primary/30 page-transition">
       {/* Neural Background Elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-blue-600/10 rounded-full blur-[160px] animate-pulse" />

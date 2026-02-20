@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -68,7 +67,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (isUserLoading || !user) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#02040a]">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background">
         <div className="relative">
           <BrainCircuit className="h-24 w-24 text-primary animate-pulse" />
           <div className="absolute -inset-16 bg-primary/10 rounded-full blur-[100px] animate-pulse" />
@@ -88,8 +87,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen bg-[#02040a] w-full selection:bg-primary/30">
-        <Sidebar className="border-r border-white/5 bg-black/60 backdrop-blur-3xl transition-all duration-300">
+      <div className="flex min-h-screen bg-background w-full selection:bg-primary/30">
+        <Sidebar className="border-r border-white/5 bg-black/40 backdrop-blur-3xl transition-all duration-300">
           <SidebarHeader className="p-8 pb-8">
             <Link href="/dashboard" className="flex flex-col gap-6 group">
               <div className="flex items-center gap-4">
@@ -202,11 +201,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </div>
                 <div className="relative group cursor-pointer">
                   <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 p-[1px] shadow-xl transition-all group-hover:scale-105">
-                    <div className="w-full h-full bg-[#02040a] rounded-[9px] flex items-center justify-center">
+                    <div className="w-full h-full bg-background rounded-[9px] flex items-center justify-center">
                       <Cpu className="h-4 w-4 text-primary" />
                     </div>
                   </div>
-                  <div className="absolute -top-1 -right-1 h-3 w-3 bg-emerald-500 rounded-full border-2 border-[#02040a] shadow-[0_0_10px_rgba(16,185,129,0.8)]" />
+                  <div className="absolute -top-1 -right-1 h-3 w-3 bg-emerald-500 rounded-full border-2 border-background shadow-[0_0_10px_rgba(16,185,129,0.8)]" />
                 </div>
               </div>
             </div>
