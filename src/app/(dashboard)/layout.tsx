@@ -52,7 +52,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [user, isUserLoading, router]);
 
-  if (isUserLoading || !user) return null;
+  if (isUserLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-4">
+          <BrainCircuit className="h-12 w-12 text-primary animate-pulse" />
+          <p className="text-muted-foreground font-medium">Initializing your workspace...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -95,7 +104,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarFooter className="p-4">
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton onClick={handleLogout} className="text-destructive">
+                <SidebarMenuButton onClick={handleLogout} className="text-destructive hover:text-destructive hover:bg-destructive/10">
                   <LogOut className="h-5 w-5" />
                   <span>Logout</span>
                 </SidebarMenuButton>
