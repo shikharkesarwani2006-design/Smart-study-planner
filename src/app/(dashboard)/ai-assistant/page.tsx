@@ -16,15 +16,20 @@ import {
   Loader2, 
   Sparkles,
   MessageSquare,
-  Eraser
+  AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { chatWithAssistant } from "@/ai/flows/chat-with-assistant";
+import { calculateStress, calculateDaysLeft } from "@/lib/db";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AiAssistantPage() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const { toast } = useToast();
   const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const messagesQuery = useMemoFirebase(() => {
@@ -35,7 +40,13 @@ export default function AiAssistantPage() {
     );
   }, [firestore, user]);
 
-  const { data: messages, isLoading } = useCollection(messagesQuery);
+  const subjectsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, "users", user.uid, "subjects");
+  }, [firestore, user]);
+
+  const { data: messages, isLoading: messagesLoading } = useCollection(messagesQuery);
+  const { data: subjects } = useCollection(subjectsQuery);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -45,18 +56,19 @@ export default function AiAssistantPage() {
         scrollContainer.scrollTop = scrollContainer.scrollHeight;
       }
     }
-  }, [messages]);
+  }, [messages, isTyping]);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || !user || !firestore) return;
+    if (!input.trim() || !user || !firestore || isTyping) return;
 
     const userMessage = input.trim();
     setInput("");
+    setIsTyping(true);
 
     const chatRef = collection(firestore, "users", user.uid, "chat");
     
-    // Save user message
+    // 1. Save user message locally/to Firestore
     addDocumentNonBlocking(chatRef, {
       userId: user.uid,
       role: "user",
@@ -64,15 +76,45 @@ export default function AiAssistantPage() {
       timestamp: serverTimestamp(),
     });
 
-    // Mock response logic (In a real app, this would trigger a server action/Genkit flow)
-    setTimeout(() => {
+    try {
+      // 2. Prepare context for Gemini
+      const subjectContext = (subjects || []).map(s => ({
+        name: s.name,
+        completionPercentage: Math.round(((s.completed_topics || 0) / (s.total_topics || 1)) * 100),
+        stressLevel: parseFloat(calculateStress(s).toFixed(1)),
+        daysLeft: calculateDaysLeft(s.exam_date),
+      }));
+
+      // 3. Prepare recent history (last 5 messages)
+      const recentHistory = (messages || []).slice(-5).map(m => ({
+        role: m.role as 'user' | 'assistant',
+        content: m.content,
+      }));
+
+      // 4. Call Genkit Flow
+      const response = await chatWithAssistant({
+        message: userMessage,
+        subjects: subjectContext,
+        history: recentHistory,
+      });
+
+      // 5. Save assistant response to Firestore
       addDocumentNonBlocking(chatRef, {
         userId: user.uid,
         role: "assistant",
-        content: `I've received your query: "${userMessage}". I am your dedicated ExamSmart Study Assistant. How else can I help you optimize your preparation today?`,
+        content: response.text,
         timestamp: serverTimestamp(),
       });
-    }, 1000);
+    } catch (error: any) {
+      console.error("AI Assistant Error:", error);
+      toast({
+        variant: "destructive",
+        title: "Communication Interrupted",
+        description: "The AI assistant is temporarily unavailable. Please try again in a moment.",
+      });
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   return (
@@ -84,7 +126,7 @@ export default function AiAssistantPage() {
           </Badge>
           <div className="flex items-center gap-1 text-xs font-bold text-muted-foreground">
             <Sparkles className="h-3 w-3 text-primary" />
-            Real-time Synthesis
+            Gemini-Powered Synthesis
           </div>
         </div>
         <h1 className="text-4xl font-black font-headline tracking-tighter text-slate-900 dark:text-slate-50">Study Assistant</h1>
@@ -104,7 +146,7 @@ export default function AiAssistantPage() {
                 <CardTitle className="text-base font-black font-headline">AI Tutor</CardTitle>
                 <div className="flex items-center gap-1.5">
                   <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Operational</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Neural Link Active</span>
                 </div>
               </div>
             </div>
@@ -114,61 +156,76 @@ export default function AiAssistantPage() {
         <CardContent className="flex-1 p-0 overflow-hidden relative">
           <ScrollArea ref={scrollRef} className="h-full p-6">
             <div className="flex flex-col gap-6 max-w-3xl mx-auto pb-6">
-              {isLoading ? (
+              {messagesLoading ? (
                 <div className="flex items-center justify-center py-20">
                   <Loader2 className="h-8 w-8 text-primary animate-spin" />
                 </div>
               ) : messages && messages.length > 0 ? (
-                messages.map((msg) => (
-                  <div 
-                    key={msg.id} 
-                    className={cn(
-                      "flex gap-4 group animate-in fade-in slide-in-from-bottom-2 duration-300",
-                      msg.role === "user" ? "flex-row-reverse" : "flex-row"
-                    )}
-                  >
-                    <Avatar className={cn(
-                      "h-9 w-9 rounded-xl shadow-md shrink-0",
-                      msg.role === "assistant" ? "bg-primary text-primary-foreground" : "bg-muted"
-                    )}>
-                      {msg.role === "assistant" ? (
+                <>
+                  {messages.map((msg) => (
+                    <div 
+                      key={msg.id} 
+                      className={cn(
+                        "flex gap-4 group animate-in fade-in slide-in-from-bottom-2 duration-300",
+                        msg.role === "user" ? "flex-row-reverse" : "flex-row"
+                      )}
+                    >
+                      <Avatar className={cn(
+                        "h-9 w-9 rounded-xl shadow-md shrink-0",
+                        msg.role === "assistant" ? "bg-primary text-primary-foreground" : "bg-muted"
+                      )}>
+                        {msg.role === "assistant" ? (
+                          <div className="flex items-center justify-center w-full h-full">
+                            <Bot className="h-5 w-5" />
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-center w-full h-full text-muted-foreground">
+                            <UserIcon className="h-5 w-5" />
+                          </div>
+                        )}
+                      </Avatar>
+                      
+                      <div className={cn(
+                        "flex flex-col gap-1.5 max-w-[80%]",
+                        msg.role === "user" ? "items-end" : "items-start"
+                      )}>
+                        <div className={cn(
+                          "p-4 rounded-2xl text-sm font-medium leading-relaxed shadow-sm whitespace-pre-wrap",
+                          msg.role === "user" 
+                            ? "bg-primary text-primary-foreground rounded-tr-none" 
+                            : "bg-muted/50 dark:bg-slate-800 rounded-tl-none border border-border/20"
+                        )}>
+                          {msg.content}
+                        </div>
+                        <span className="text-[9px] font-black uppercase tracking-tighter text-muted-foreground opacity-50 px-1">
+                          {msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Synchronizing...'}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                  {isTyping && (
+                    <div className="flex gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                      <Avatar className="h-9 w-9 rounded-xl shadow-md shrink-0 bg-primary text-primary-foreground">
                         <div className="flex items-center justify-center w-full h-full">
                           <Bot className="h-5 w-5" />
                         </div>
-                      ) : (
-                        <div className="flex items-center justify-center w-full h-full text-muted-foreground">
-                          <UserIcon className="h-5 w-5" />
-                        </div>
-                      )}
-                    </Avatar>
-                    
-                    <div className={cn(
-                      "flex flex-col gap-1.5 max-w-[80%]",
-                      msg.role === "user" ? "items-end" : "items-start"
-                    )}>
-                      <div className={cn(
-                        "p-4 rounded-2xl text-sm font-medium leading-relaxed shadow-sm",
-                        msg.role === "user" 
-                          ? "bg-primary text-primary-foreground rounded-tr-none" 
-                          : "bg-muted/50 dark:bg-slate-800 rounded-tl-none border border-border/20"
-                      )}>
-                        {msg.content}
+                      </Avatar>
+                      <div className="bg-muted/50 dark:bg-slate-800 p-4 rounded-2xl rounded-tl-none border border-border/20 flex items-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Synthesizing Response...</span>
                       </div>
-                      <span className="text-[9px] font-black uppercase tracking-tighter text-muted-foreground opacity-50 px-1">
-                        {msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Pending'}
-                      </span>
                     </div>
-                  </div>
-                ))
+                  )}
+                </>
               ) : (
                 <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 opacity-40">
                   <div className="p-6 bg-slate-50 dark:bg-slate-800 rounded-full">
                     <MessageSquare className="h-10 w-10 text-muted-foreground" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-xl font-bold font-headline">Intelligence Channel Open</h3>
+                    <h3 className="text-xl font-bold font-headline">Neural Channel Established</h3>
                     <p className="text-sm font-medium max-w-xs mx-auto">
-                      Ask about your study schedule, exam strategies, or subject-specific concepts.
+                      Ask about your study schedule, specific subjects, or strategies. I have your full academic context.
                     </p>
                   </div>
                 </div>
@@ -180,17 +237,18 @@ export default function AiAssistantPage() {
         <CardFooter className="p-4 bg-slate-50/50 dark:bg-slate-800/50 border-t border-border/50">
           <form onSubmit={handleSend} className="flex gap-3 w-full max-w-4xl mx-auto">
             <Input 
-              placeholder="Query the study assistant..." 
+              placeholder="Query the neural assistant..." 
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              disabled={isTyping}
               className="h-12 rounded-xl bg-white dark:bg-slate-900 border-none shadow-inner font-medium focus-visible:ring-primary"
             />
             <Button 
               type="submit" 
-              disabled={!input.trim()}
+              disabled={!input.trim() || isTyping}
               className="h-12 w-12 rounded-xl shadow-xl shadow-primary/20 transition-all hover:scale-105"
             >
-              <Send className="h-5 w-5" />
+              {isTyping ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
             </Button>
           </form>
         </CardFooter>

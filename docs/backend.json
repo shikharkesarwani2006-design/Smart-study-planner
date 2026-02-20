@@ -105,11 +105,11 @@
           "type": "string",
           "description": "The name of the academic subject (e.g., 'Mathematics', 'History')."
         },
-        "totalTopics": {
+        "total_topics": {
           "type": "number",
           "description": "The total number of individual topics or chapters within this subject."
         },
-        "completedTopics": {
+        "completed_topics": {
           "type": "number",
           "description": "The count of topics within this subject that the user has marked as completed."
         },
@@ -117,31 +117,27 @@
           "type": "number",
           "description": "An indicator of the subject's difficulty, typically on a scale from 1 (easy) to 5 (hard)."
         },
-        "examDate": {
+        "exam_date": {
           "type": "string",
           "description": "The scheduled date for the exam related to this subject.",
           "format": "date"
         },
-        "backlogTopics": {
+        "backlog_topics": {
           "type": "number",
           "description": "The number of topics that are currently behind schedule or require additional review."
         },
-        "lastUpdate": {
+        "last_update": {
           "type": "string",
           "description": "Timestamp of the last modification or update to this subject's details or progress.",
           "format": "date-time"
         }
       },
       "required": [
-        "id",
-        "userId",
         "name",
-        "totalTopics",
-        "completedTopics",
+        "total_topics",
+        "completed_topics",
         "difficulty",
-        "examDate",
-        "backlogTopics",
-        "lastUpdate"
+        "exam_date"
       ]
     },
     "ChatMessage": {
