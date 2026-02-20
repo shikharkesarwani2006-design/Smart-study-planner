@@ -149,18 +149,18 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-10 pt-8 animate-in zoom-in-95 duration-1000">
-              <Button size="lg" className="rounded-full h-20 px-16 text-xl font-black group shadow-[0_30px_60px_-15px_rgba(14,165,233,0.4)] transition-all hover:scale-105 active:scale-95">
+              <Button size="lg" className="rounded-full h-14 px-10 text-lg font-black group shadow-[0_30px_60px_-15px_rgba(14,165,233,0.4)] transition-all hover:scale-105 active:scale-95">
                 Execute Session
-                <ChevronRight className="ml-4 h-7 w-7 group-hover:translate-x-2 transition-transform" />
+                <ChevronRight className="ml-4 h-6 w-6 group-hover:translate-x-2 transition-transform" />
               </Button>
               {stats && (
-                <div className="flex items-center gap-8 px-10 h-20 rounded-full glass-morphism border-white/5 bg-white/[0.01]">
+                <div className="flex items-center gap-8 px-10 h-14 rounded-full glass-morphism border-white/5 bg-white/[0.01]">
                   <div className="flex flex-col items-end">
                     <span className="text-[10px] font-black uppercase text-white/20 tracking-[0.5em]">Active String</span>
-                    <span className="text-3xl font-black text-white">{stats.streak}d Streak</span>
+                    <span className="text-2xl font-black text-white">{stats.streak}d Streak</span>
                   </div>
-                  <div className="p-3 bg-orange-500/10 rounded-2xl text-orange-500 animate-float">
-                    <Flame className="h-8 w-8 fill-orange-500/20 shadow-[0_0_20px_rgba(249,115,22,0.4)]" />
+                  <div className="p-2.5 bg-orange-500/10 rounded-2xl text-orange-500 animate-float">
+                    <Flame className="h-6 w-6 fill-orange-500/20 shadow-[0_0_20px_rgba(249,115,22,0.4)]" />
                   </div>
                 </div>
               )}

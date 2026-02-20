@@ -115,7 +115,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
           <SidebarContent className="px-4 py-4">
             <SidebarGroup>
-              <SidebarGroupLabel className="px-2 mb-6 text-[9px] font-black uppercase tracking-[0.6em] text-white/10">Mainframe Ops</SidebarGroupLabel>
+              <SidebarGroupLabel className="px-2 mb-6 text-[9px] font-black uppercase tracking-[0.6em] text-primary/60">Mainframe Ops</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu className="gap-2">
                   {navItems.map((item) => (
