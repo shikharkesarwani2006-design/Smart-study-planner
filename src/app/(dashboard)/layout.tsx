@@ -28,7 +28,8 @@ import {
   Target,
   FileText,
   Loader2,
-  CheckCircle2
+  CheckCircle2,
+  Zap
 } from "lucide-react";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
@@ -40,6 +41,7 @@ const navItems = [
   { icon: Target, label: "Progress Tracking", href: "/progress" },
   { icon: CheckCircle2, label: "Update Progress", href: "/update-progress" },
   { icon: Calendar, label: "Daily Tasks", href: "/daily-plan" },
+  { icon: Zap, label: "Stress Meter", href: "/stress-meter" },
   { icon: BarChart2, label: "Analytics", href: "/analytics" },
   { icon: FileText, label: "Weekly Reflection", href: "/reflection" },
 ];
