@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useAuth } from "@/components/auth-provider";
-import { getSubjects, Subject, calculateStress } from "@/lib/db";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { calculateStress } from "@/lib/db";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { 
-  ChartContainer, 
-  ChartTooltip, 
-  ChartTooltipContent, 
   ChartConfig 
 } from "@/components/ui/chart";
 import { 
@@ -26,34 +23,28 @@ import {
 import { BarChart3, PieChart as PieChartIcon } from "lucide-react";
 
 export default function AnalyticsPage() {
-  const { user } = useAuth();
-  const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
-  useEffect(() => {
-    if (user) {
-      getSubjects(user.uid)
-        .then(setSubjects)
-        .finally(() => setLoading(false));
-    }
-  }, [user]);
+  const subjectsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, "users", user.uid, "subjects");
+  }, [firestore, user]);
 
-  if (loading) return <div className="p-8">Loading analytics...</div>;
+  const { data: subjects, isLoading } = useCollection(subjectsQuery);
 
-  const completionData = subjects.map(s => ({
+  if (isLoading) return <div className="p-8">Loading analytics...</div>;
+
+  const safeSubjects = subjects || [];
+  const completionData = safeSubjects.map(s => ({
     name: s.name,
     progress: Math.round((s.completed_topics / s.total_topics) * 100),
   }));
 
-  const stressData = subjects.map(s => ({
+  const stressData = safeSubjects.map(s => ({
     name: s.name,
     stress: parseFloat(calculateStress(s).toFixed(1)),
   }));
-
-  const chartConfig: ChartConfig = {
-    progress: { label: "Progress (%)", color: "hsl(var(--primary))" },
-    stress: { label: "Stress Level", color: "hsl(var(--destructive))" },
-  };
 
   return (
     <div className="p-6 md:p-8 flex flex-col gap-8 max-w-6xl mx-auto">

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useAuth } from "@/components/auth-provider";
-import { getSubjects, getUserStats, Subject, UserStats, calculateStress, calculateDaysLeft } from "@/lib/db";
+import { useState } from "react";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
 import { generateWeeklyReflection, WeeklyReflectionOutput } from "@/ai/flows/generate-weekly-reflection";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
   FileText, 
@@ -17,38 +17,38 @@ import {
   Lightbulb
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { calculateStress, calculateDaysLeft } from "@/lib/db";
 
 export default function ReflectionPage() {
-  const { user } = useAuth();
-  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const { user } = useUser();
+  const firestore = useFirestore();
   const [reflection, setReflection] = useState<WeeklyReflectionOutput | null>(null);
   const [loading, setLoading] = useState(false);
-  const [dataLoading, setDataLoading] = useState(true);
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (user) {
-      getSubjects(user.uid)
-        .then(setSubjects)
-        .finally(() => setDataLoading(false));
-    }
-  }, [user]);
+  const subjectsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, "users", user.uid, "subjects");
+  }, [firestore, user]);
+
+  const { data: subjects, isLoading: subjectsLoading } = useCollection(subjectsQuery);
 
   const handleGenerateReflection = async () => {
-    if (subjects.length === 0) {
+    const safeSubjects = subjects || [];
+    if (safeSubjects.length === 0) {
       toast({ variant: "destructive", title: "No subjects found", description: "Add subjects to reflect on your week." });
       return;
     }
 
     setLoading(true);
     try {
-      const totalT = subjects.reduce((a, b) => a + b.total_topics, 0);
-      const complT = subjects.reduce((a, b) => a + b.completed_topics, 0);
+      const totalT = safeSubjects.reduce((a, b) => a + b.total_topics, 0);
+      const complT = safeSubjects.reduce((a, b) => a + b.completed_topics, 0);
       const overallP = totalT > 0 ? (complT / totalT) * 100 : 0;
 
-      const weakest = [...subjects].sort((a, b) => (a.completed_topics/a.total_topics) - (b.completed_topics/b.total_topics))[0];
-      const stressed = [...subjects].sort((a, b) => calculateStress(b) - calculateStress(a))[0];
-      const closest = [...subjects].sort((a, b) => calculateDaysLeft(a.exam_date) - calculateDaysLeft(b.exam_date))[0];
+      const weakest = [...safeSubjects].sort((a, b) => (a.completed_topics/a.total_topics) - (b.completed_topics/b.total_topics))[0];
+      const stressed = [...safeSubjects].sort((a, b) => calculateStress(b) - calculateStress(a))[0];
+      const closest = [...safeSubjects].sort((a, b) => calculateDaysLeft(a.exam_date) - calculateDaysLeft(b.exam_date))[0];
 
       const input = {
         overallProgressPercentage: Math.round(overallP),
@@ -80,7 +80,7 @@ export default function ReflectionPage() {
     }
   };
 
-  if (dataLoading) return <div className="p-8">Gathering weekly data...</div>;
+  if (subjectsLoading) return <div className="p-8">Gathering weekly data...</div>;
 
   return (
     <div className="p-6 md:p-8 max-w-5xl mx-auto flex flex-col gap-8">
@@ -118,9 +118,9 @@ export default function ReflectionPage() {
           </Card>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="border-l-4 border-l-red-500 shadow-sm">
+            <Card className="border-l-4 border-l-destructive shadow-sm">
               <CardHeader>
-                <CardTitle className="text-sm font-bold uppercase tracking-wider text-red-600 flex items-center gap-2">
+                <CardTitle className="text-sm font-bold uppercase tracking-wider text-destructive flex items-center gap-2">
                   <Target className="h-4 w-4" />
                   Weakest Subject Strategy
                 </CardTitle>

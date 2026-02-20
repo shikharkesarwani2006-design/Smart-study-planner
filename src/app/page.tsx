@@ -2,29 +2,29 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/components/auth-provider";
+import { useUser } from "@/firebase";
 import { Button } from "@/components/ui/button";
-import { BookOpen, CheckCircle, BarChart3, BrainCircuit } from "lucide-react";
+import { BookOpen, BarChart3, BrainCircuit } from "lucide-react";
 import Link from "next/link";
 
 export default function LandingPage() {
-  const { user, loading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && user) {
+    if (!isUserLoading && user) {
       router.push("/dashboard");
     }
-  }, [user, loading, router]);
+  }, [user, isUserLoading, router]);
 
-  if (loading) return null;
+  if (isUserLoading) return null;
 
   return (
     <div className="flex flex-col min-h-screen">
       <header className="px-4 lg:px-6 h-16 flex items-center border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
         <Link className="flex items-center justify-center" href="/">
           <BrainCircuit className="h-6 w-6 text-primary" />
-          <span className="ml-2 text-xl font-bold font-headline">ExamSmart</span>
+          <span className="ml-2 text-xl font-bold font-headline text-primary">ExamSmart</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
           <Link href="/login">

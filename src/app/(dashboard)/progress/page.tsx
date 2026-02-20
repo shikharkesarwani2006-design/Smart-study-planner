@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useAuth } from "@/components/auth-provider";
-import { getSubjects, Subject, calculateDaysLeft, calculateStress, updateSubjectProgress } from "@/lib/db";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { useState } from "react";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, doc, updateDoc, Timestamp, getDoc } from "firebase/firestore";
+import { calculateDaysLeft, calculateStress } from "@/lib/db";
+import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { 
   Calendar, 
   AlertCircle, 
-  ChevronRight, 
   CheckCircle2, 
   Thermometer, 
   Edit2,
@@ -21,27 +22,49 @@ import {
 import { useToast } from "@/hooks/use-toast";
 
 export default function ProgressPage() {
-  const { user } = useAuth();
-  const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { user } = useUser();
+  const firestore = useFirestore();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<number>(0);
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (user) {
-      getSubjects(user.uid)
-        .then(setSubjects)
-        .finally(() => setLoading(false));
-    }
-  }, [user]);
+  const subjectsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, "users", user.uid, "subjects");
+  }, [firestore, user]);
 
-  const handleUpdate = async (subject: Subject) => {
-    if (!user || !subject.id) return;
+  const { data: subjects, isLoading } = useCollection(subjectsQuery);
+
+  const handleUpdate = async (subject: any) => {
+    if (!user || !firestore || !subject.id) return;
     try {
-      await updateSubjectProgress(user.uid, subject.id, editValue);
-      const updated = await getSubjects(user.uid);
-      setSubjects(updated);
+      const subjectRef = doc(firestore, "users", user.uid, "subjects", subject.id);
+      const newCompleted = Math.min(editValue, subject.total_topics);
+      const diff = newCompleted - subject.completed_topics;
+
+      await updateDoc(subjectRef, {
+        completed_topics: newCompleted,
+        last_update: Timestamp.now()
+      });
+
+      if (diff > 0) {
+        const statsRef = doc(firestore, "users", user.uid, "stats", "main");
+        const statsSnap = await getDoc(statsRef);
+        if (statsSnap.exists()) {
+          const currentStats = statsSnap.data();
+          const gainedXP = diff * 10;
+          const totalXP = (currentStats.level - 1) * 100 + currentStats.xp + gainedXP;
+          const calculatedLevel = Math.floor(totalXP / 100) + 1;
+          const calculatedXP = totalXP % 100;
+
+          await updateDoc(statsRef, {
+            xp: calculatedXP,
+            level: calculatedLevel,
+            last_active: Timestamp.now()
+          });
+        }
+      }
+
       setEditingId(null);
       toast({ title: "Progress updated!" });
     } catch (error: any) {
@@ -61,7 +84,9 @@ export default function ProgressPage() {
     return { label: "Low", color: "text-green-600 bg-green-50 border-green-200" };
   };
 
-  if (loading) return <div className="p-8">Loading subjects...</div>;
+  if (isLoading) return <div className="p-8">Loading subjects...</div>;
+
+  const safeSubjects = subjects || [];
 
   return (
     <div className="p-6 md:p-8 max-w-5xl mx-auto flex flex-col gap-6">
@@ -73,13 +98,13 @@ export default function ProgressPage() {
       </div>
 
       <div className="grid gap-6">
-        {subjects.length === 0 ? (
+        {safeSubjects.length === 0 ? (
           <Card className="bg-slate-50 border-dashed border-2 flex flex-col items-center justify-center py-20">
             <AlertCircle className="h-10 w-10 text-muted-foreground mb-4" />
             <p className="text-muted-foreground">No subjects found. Start by adding one!</p>
           </Card>
         ) : (
-          subjects.map((subject) => {
+          safeSubjects.map((subject) => {
             const progress = (subject.completed_topics / subject.total_topics) * 100;
             const daysLeft = calculateDaysLeft(subject.exam_date);
             const stress = calculateStress(subject);
@@ -114,7 +139,7 @@ export default function ProgressPage() {
                         <span>Progress</span>
                         <span>{Math.round(progress)}%</span>
                       </div>
-                      <Progress value={progress} className={`h-3 ${getProgressColor(progress)}`} />
+                      <Progress value={progress} className="h-3" />
                     </div>
                   </div>
 
@@ -125,10 +150,9 @@ export default function ProgressPage() {
                         <div className="flex gap-2">
                           <Input 
                             type="number" 
-                            size={1}
                             className="bg-white"
                             value={editValue} 
-                            onChange={(e) => setEditValue(parseInt(e.target.value))} 
+                            onChange={(e) => setEditValue(parseInt(e.target.value) || 0)} 
                           />
                           <Button size="icon" variant="outline" onClick={() => handleUpdate(subject)}>
                             <Save className="h-4 w-4" />

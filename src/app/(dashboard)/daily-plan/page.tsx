@@ -1,32 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useAuth } from "@/components/auth-provider";
-import { getSubjects, Subject, calculateDaysLeft } from "@/lib/db";
+import { useState } from "react";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { calculateDaysLeft } from "@/lib/db";
 import { generateDailyStudyPlan, DailyStudyPlanOutput } from "@/ai/flows/generate-daily-study-plan";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Sparkles, Loader2, CheckCircle2, ListChecks, CalendarClock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function DailyPlanPage() {
-  const { user } = useAuth();
-  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const { user } = useUser();
+  const firestore = useFirestore();
   const [plan, setPlan] = useState<DailyStudyPlanOutput | null>(null);
   const [loading, setLoading] = useState(false);
-  const [dataLoading, setDataLoading] = useState(true);
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (user) {
-      getSubjects(user.uid)
-        .then(setSubjects)
-        .finally(() => setDataLoading(false));
-    }
-  }, [user]);
+  const subjectsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, "users", user.uid, "subjects");
+  }, [firestore, user]);
+
+  const { data: subjects, isLoading: subjectsLoading } = useCollection(subjectsQuery);
 
   const handleGeneratePlan = async () => {
-    if (subjects.length === 0) {
+    const safeSubjects = subjects || [];
+    if (safeSubjects.length === 0) {
       toast({ 
         variant: "destructive", 
         title: "No subjects found", 
@@ -38,7 +39,7 @@ export default function DailyPlanPage() {
     setLoading(true);
     try {
       const input = {
-        subjects: subjects.map(s => ({
+        subjects: safeSubjects.map(s => ({
           name: s.name,
           difficulty: s.difficulty,
           remaining_topics: s.total_topics - s.completed_topics + s.backlog_topics,
@@ -54,7 +55,7 @@ export default function DailyPlanPage() {
     }
   };
 
-  if (dataLoading) return <div className="p-8">Syncing subject data...</div>;
+  if (subjectsLoading) return <div className="p-8">Syncing subject data...</div>;
 
   return (
     <div className="p-6 md:p-8 max-w-4xl mx-auto flex flex-col gap-8">
@@ -90,7 +91,7 @@ export default function DailyPlanPage() {
           {plan.daily_tasks.map((task, idx) => (
             <Card key={idx} className="border-l-4 border-l-primary shadow-sm hover:translate-x-1 transition-transform">
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-bold flex justify-between">
+                <CardTitle className="text-lg font-bold flex justify-between items-center">
                   {task.subject}
                   <Badge variant="secondary">Task {idx + 1}</Badge>
                 </CardTitle>
@@ -109,17 +110,5 @@ export default function DailyPlanPage() {
         </div>
       )}
     </div>
-  );
-}
-
-function Badge({ children, variant = "default" }: { children: React.ReactNode, variant?: "default" | "secondary" }) {
-  const variants = {
-    default: "bg-primary text-primary-foreground",
-    secondary: "bg-secondary/10 text-secondary border border-secondary/20"
-  };
-  return (
-    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tighter ${variants[variant]}`}>
-      {children}
-    </span>
   );
 }

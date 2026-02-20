@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useAuth } from "@/components/auth-provider";
-import { addSubject } from "@/lib/db";
+import { useUser, useFirestore } from "@/firebase";
+import { collection, addDoc, Timestamp } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,8 @@ import { useToast } from "@/hooks/use-toast";
 import { BookOpen, Loader2 } from "lucide-react";
 
 export default function AddSubjectPage() {
-  const { user } = useAuth();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -33,18 +34,22 @@ export default function AddSubjectPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !firestore) return;
 
     setLoading(true);
     try {
-      await addSubject(user.uid, {
+      const subjectsRef = collection(firestore, "users", user.uid, "subjects");
+      await addDoc(subjectsRef, {
         name: formData.name,
         total_topics: parseInt(formData.total_topics),
         completed_topics: 0,
         difficulty: parseInt(formData.difficulty),
         exam_date: formData.exam_date,
         backlog_topics: 0,
+        userId: user.uid,
+        last_update: Timestamp.now()
       });
+
       toast({
         title: "Subject added",
         description: `${formData.name} has been added to your list.`,

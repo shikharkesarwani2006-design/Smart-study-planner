@@ -1,15 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useUser } from "@/firebase";
-import { 
-  getUserStats, 
-  getSubjects, 
-  UserStats, 
-  Subject, 
-  calculateDaysLeft, 
-  calculateStress 
-} from "@/lib/db";
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
+import { collection, doc } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { 
@@ -24,25 +16,26 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { calculateDaysLeft, calculateStress } from "@/lib/db";
 
 export default function DashboardPage() {
   const { user } = useUser();
-  const [stats, setStats] = useState<UserStats | null>(null);
-  const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
 
-  useEffect(() => {
-    if (user) {
-      Promise.all([getUserStats(user.uid), getSubjects(user.uid)])
-        .then(([s, subjs]) => {
-          setStats(s);
-          setSubjects(subjs);
-        })
-        .finally(() => setLoading(false));
-    }
-  }, [user]);
+  const subjectsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, "users", user.uid, "subjects");
+  }, [firestore, user]);
 
-  if (loading) return (
+  const statsDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, "users", user.uid, "stats", "main");
+  }, [firestore, user]);
+
+  const { data: subjects, isLoading: subjectsLoading } = useCollection(subjectsQuery);
+  const { data: stats, isLoading: statsLoading } = useDoc(statsDocRef);
+
+  if (subjectsLoading || statsLoading) return (
     <div className="p-8 flex flex-col gap-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[...Array(4)].map((_, i) => (
@@ -52,19 +45,20 @@ export default function DashboardPage() {
     </div>
   );
 
-  const totalTopics = subjects.reduce((acc, s) => acc + s.total_topics, 0);
-  const completedTopics = subjects.reduce((acc, s) => acc + s.completed_topics, 0);
+  const safeSubjects = subjects || [];
+  const totalTopics = safeSubjects.reduce((acc, s) => acc + s.total_topics, 0);
+  const completedTopics = safeSubjects.reduce((acc, s) => acc + s.completed_topics, 0);
   const overallProgress = totalTopics > 0 ? (completedTopics / totalTopics) * 100 : 0;
 
-  const weakestSubject = [...subjects].sort((a, b) => {
+  const sortedByProgress = [...safeSubjects].sort((a, b) => {
     const progressA = (a.completed_topics / a.total_topics) || 0;
     const progressB = (b.completed_topics / b.total_topics) || 0;
     return progressA - progressB;
-  })[0];
+  });
 
-  const highestStressSubject = [...subjects].sort((a, b) => calculateStress(b) - calculateStress(a))[0];
-  
-  const closestExamSubject = [...subjects].sort((a, b) => calculateDaysLeft(a.exam_date) - calculateDaysLeft(b.exam_date))[0];
+  const weakestSubject = sortedByProgress[0];
+  const highestStressSubject = [...safeSubjects].sort((a, b) => calculateStress(b) - calculateStress(a))[0];
+  const closestExamSubject = [...safeSubjects].sort((a, b) => calculateDaysLeft(a.exam_date) - calculateDaysLeft(b.exam_date))[0];
 
   return (
     <div className="p-6 md:p-8 flex flex-col gap-8 max-w-7xl mx-auto">
@@ -111,7 +105,7 @@ export default function DashboardPage() {
             <BookOpen className="h-4 w-4 text-secondary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{subjects.length}</div>
+            <div className="text-2xl font-bold">{safeSubjects.length}</div>
             <p className="text-xs text-muted-foreground mt-1">Total active subjects</p>
           </CardContent>
         </Card>
@@ -129,7 +123,7 @@ export default function DashboardPage() {
             <div className="p-4 rounded-xl border bg-slate-50 flex flex-col gap-2">
               <span className="text-xs font-semibold uppercase text-muted-foreground">Weakest Subject</span>
               <span className="font-bold text-lg">{weakestSubject?.name || "None"}</span>
-              <div className="text-xs flex items-center gap-1 text-red-500">
+              <div className="text-xs flex items-center gap-1 text-destructive font-medium">
                 <AlertTriangle className="h-3 w-3" />
                 Needs Focus
               </div>
@@ -156,7 +150,7 @@ export default function DashboardPage() {
             <CardDescription>Keep tracking your goals</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            {subjects.length === 0 ? (
+            {safeSubjects.length === 0 ? (
               <div className="text-center py-6">
                 <p className="text-sm text-muted-foreground mb-4">No subjects added yet.</p>
                 <Link href="/subjects/add">
@@ -164,7 +158,7 @@ export default function DashboardPage() {
                 </Link>
               </div>
             ) : (
-              subjects.slice(0, 3).map(subject => (
+              safeSubjects.slice(0, 3).map(subject => (
                 <div key={subject.id} className="flex flex-col gap-1">
                   <div className="flex justify-between text-sm">
                     <span className="font-medium">{subject.name}</span>
@@ -174,7 +168,7 @@ export default function DashboardPage() {
                 </div>
               ))
             )}
-            {subjects.length > 0 && (
+            {safeSubjects.length > 0 && (
               <Link href="/progress">
                 <Button variant="ghost" size="sm" className="w-full mt-2">
                   View All Progress <ChevronRight className="h-4 w-4 ml-1" />
