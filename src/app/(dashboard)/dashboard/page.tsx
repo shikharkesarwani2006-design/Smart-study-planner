@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -31,6 +32,7 @@ export default function DashboardPage() {
   const { user } = useUser();
   const firestore = useFirestore();
   const streakUpdated = useRef(false);
+  const backlogChecked = useRef(false);
 
   const subjectsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -45,6 +47,7 @@ export default function DashboardPage() {
   const { data: subjects, isLoading: subjectsLoading } = useCollection(subjectsQuery);
   const { data: stats, isLoading: statsLoading } = useDoc(statsDocRef);
 
+  // Streak logic
   useEffect(() => {
     if (!stats || !statsDocRef || streakUpdated.current) return;
 
@@ -82,6 +85,52 @@ export default function DashboardPage() {
 
     checkStreak();
   }, [stats, statsDocRef]);
+
+  // Backlog Logic Implementation
+  useEffect(() => {
+    if (!subjects || !user || !firestore || backlogChecked.current) return;
+
+    const checkBacklogs = async () => {
+      backlogChecked.current = true;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+
+      for (const subject of subjects) {
+        if (!subject.last_update) continue;
+
+        // Normalize dates to midnight for day-based comparison
+        const lastUpdateDate = subject.last_update.toDate ? subject.last_update.toDate() : new Date(subject.last_update);
+        const lastUpdateMidnight = new Date(lastUpdateDate);
+        lastUpdateMidnight.setHours(0, 0, 0, 0);
+
+        const diffInDays = Math.floor((now.getTime() - lastUpdateMidnight.getTime()) / (1000 * 60 * 60 * 24));
+
+        // If last update was more than 1 day ago (e.g., today is Friday, last update was Wednesday, Thursday was missed)
+        if (diffInDays > 1) {
+          const missedDays = diffInDays - 1;
+          const daysLeft = calculateDaysLeft(subject.exam_date);
+          const remainingTopics = (subject.total_topics || 0) - (subject.completed_topics || 0);
+
+          if (daysLeft > 0 && remainingTopics > 0) {
+            // Formula: backlog_topics += round((remaining_topics / days_left) * missed_days)
+            const dailyTarget = remainingTopics / daysLeft;
+            const addedBacklog = Math.round(dailyTarget * missedDays);
+
+            if (addedBacklog > 0) {
+              const subjectRef = doc(firestore, "users", user.uid, "subjects", subject.id);
+              // Use non-blocking update to avoid UI lag, reset last_update to prevent immediate re-trigger
+              updateDoc(subjectRef, {
+                backlog_topics: (subject.backlog_topics || 0) + addedBacklog,
+                last_update: serverTimestamp()
+              });
+            }
+          }
+        }
+      }
+    };
+
+    checkBacklogs();
+  }, [subjects, user, firestore]);
 
   if (subjectsLoading || statsLoading) return (
     <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
@@ -132,9 +181,33 @@ export default function DashboardPage() {
           <Badge variant="outline" className="px-3 py-1 text-[10px] uppercase tracking-widest font-black border-primary/20 bg-primary/5 text-primary">
             Academic Pulse
           </Badge>
+          {stats && stats.streak > 0 && (
+            <Badge className="bg-orange-500 text-white border-none gap-1 font-black">
+              <Flame className="h-3 w-3 fill-white" />
+              {stats.streak} DAY STREAK
+            </Badge>
+          )}
         </div>
-        <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tight text-slate-900 dark:text-slate-50">Scholar Overview</h1>
-        <p className="text-muted-foreground text-lg max-w-2xl font-medium">Your centralized command center for academic intelligence and workload optimization.</p>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tight text-slate-900 dark:text-slate-50">Scholar Overview</h1>
+            <p className="text-muted-foreground text-lg max-w-2xl font-medium">Your centralized command center for academic intelligence and workload optimization.</p>
+          </div>
+          {stats && (
+            <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 flex items-center gap-4 min-w-[200px]">
+              <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                <Trophy className="h-6 w-6" />
+              </div>
+              <div className="space-y-1 flex-1">
+                <div className="flex justify-between items-end">
+                  <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Rank {stats.level}</span>
+                  <span className="text-[10px] font-black text-primary">{Math.round(stats.xp || 0)}/100 XP</span>
+                </div>
+                <Progress value={stats.xp || 0} className="h-1.5" />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
