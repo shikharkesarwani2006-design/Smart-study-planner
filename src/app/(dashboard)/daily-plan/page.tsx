@@ -12,7 +12,9 @@ import {
   CalendarClock, 
   Clock, 
   TrendingUp,
-  ArrowRight
+  ArrowRight,
+  Activity,
+  Cpu
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -61,78 +63,95 @@ export default function DailyPlanPage() {
   }, [subjects]);
 
   if (subjectsLoading) return (
-    <div className="p-12 space-y-8 max-w-4xl mx-auto">
-      <div className="h-10 w-48 bg-white/5 animate-pulse rounded-full" />
-      <div className="space-y-6">
-        {[1, 2, 3].map(i => <div key={i} className="h-44 bg-white/5 animate-pulse rounded-[32px]" />)}
+    <div className="p-16 space-y-12 max-w-5xl mx-auto">
+      <div className="h-12 w-64 bg-white/5 animate-pulse rounded-full" />
+      <div className="space-y-10">
+        {[1, 2, 3].map(i => <div key={i} className="h-48 bg-white/5 animate-pulse rounded-[40px]" />)}
       </div>
     </div>
   );
 
   return (
-    <div className="p-6 md:p-10 max-w-4xl mx-auto flex flex-col gap-12">
-      <div className="space-y-3">
-        <Badge variant="outline" className="px-4 py-1 text-[10px] uppercase tracking-[0.4em] font-black border-primary/20 bg-primary/5 text-primary rounded-full">
-          Mission Agenda
-        </Badge>
-        <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-white">Daily Operations</h1>
-        <p className="text-muted-foreground/60 text-lg font-medium max-w-2xl">
-          Deterministic workload allocation based on exam proximity and current backlog telemetry.
+    <div className="max-w-5xl mx-auto flex flex-col gap-16 pb-32">
+      <div className="space-y-4">
+        <div className="flex items-center gap-4">
+          <Badge variant="outline" className="px-5 py-1.5 text-[10px] uppercase tracking-[0.5em] font-black border-primary/20 bg-primary/5 text-primary rounded-full">
+            Operational Agenda
+          </Badge>
+          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-primary/40">
+            <Activity className="h-3.5 w-3.5" />
+            Ready for Sync
+          </div>
+        </div>
+        <h1 className="text-6xl md:text-7xl font-black font-headline tracking-tighter text-white">Daily Operations</h1>
+        <p className="text-muted-foreground/60 text-xl font-medium max-w-3xl leading-relaxed">
+          Autonomous workload allocation derived from structural topic complexity, volume, and exam proximity telemetry.
         </p>
       </div>
 
       {dailyTasks.length === 0 ? (
-        <Card className="p-20 flex flex-col items-center justify-center text-center border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[40px] border-dashed">
-          <CalendarClock className="h-20 w-20 text-white/5 mb-8" />
-          <h3 className="text-3xl font-black text-white mb-3">Agenda Clear</h3>
-          <p className="text-muted-foreground/60 max-w-sm mb-10 font-medium">
-            No active directives for this cycle. All neural nodes are synchronized and up to date.
+        <Card className="p-28 flex flex-col items-center justify-center text-center border-white/5 bg-white/[0.01] backdrop-blur-3xl rounded-[64px] border-dashed shadow-3xl">
+          <div className="p-10 glass-morphism rounded-full mb-10 animate-float">
+            <CalendarClock className="h-24 w-24 text-primary/10" />
+          </div>
+          <h3 className="text-4xl font-black text-white tracking-tighter mb-4">Agenda Synchronized</h3>
+          <p className="text-muted-foreground/50 max-w-md mb-12 text-lg font-medium leading-relaxed">
+            All neural academic strings are currently updated. No high-urgency directives identified for the current cycle.
           </p>
-          <Button variant="outline" asChild className="rounded-2xl h-14 px-8 border-white/10 hover:bg-white/5 transition-all shadow-2xl">
-            <a href="/subjects/add">Initialize Module</a>
+          <Button variant="outline" asChild className="rounded-[24px] h-18 px-12 text-lg border-white/10 hover:bg-white/5 transition-all shadow-2xl group">
+            <Link href="/subjects/add" className="flex items-center">
+              Initialize Directive
+              <Cpu className="ml-3 h-5 w-5 group-hover:rotate-12 transition-all" />
+            </Link>
           </Button>
         </Card>
       ) : (
-        <div className="space-y-8">
-          <div className="flex items-center gap-3 px-2 text-[10px] font-black uppercase text-primary tracking-[0.4em] opacity-40">
-            <ListChecks className="h-4 w-4" />
-            Operational Priority Stack
+        <div className="space-y-12">
+          <div className="flex items-center gap-4 px-3 text-[11px] font-black uppercase text-primary/40 tracking-[0.6em]">
+            <div className="h-px w-10 bg-primary/20" />
+            Priority Operational Stack
           </div>
           
-          <div className="grid gap-8">
+          <div className="grid gap-10">
             {dailyTasks.map((task) => (
-              <Card key={task.id} className="group relative overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[32px] hover:border-white/10 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_0_40px_rgba(0,0,0,0.4)]">
-                <div className="flex flex-col md:flex-row min-h-[180px]">
-                  {/* Visual Pulse Bar */}
+              <Card key={task.id} className="group relative overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[48px] hover-lift">
+                <div className="flex flex-col md:flex-row min-h-[220px]">
+                  {/* Status Glimmer Bar */}
                   <div className={cn(
-                    "w-1.5 md:w-2 shrink-0 transition-all duration-700",
-                    task.priority === "High" ? "bg-destructive shadow-[0_0_20px_rgba(239,68,68,0.4)]" : 
-                    task.priority === "Medium" ? "bg-orange-500 shadow-[0_0_20px_rgba(249,115,22,0.4)]" : 
-                    "bg-primary shadow-[0_0_20px_rgba(14,165,233,0.4)]"
+                    "w-2 md:w-3 shrink-0 transition-all duration-1000",
+                    task.priority === "High" ? "bg-destructive shadow-[0_0_30px_rgba(239,68,68,0.5)]" : 
+                    task.priority === "Medium" ? "bg-orange-500 shadow-[0_0_30px_rgba(249,115,22,0.5)]" : 
+                    "bg-primary shadow-[0_0_30px_rgba(14,165,233,0.5)]"
                   )} />
                   
-                  <div className="flex-1 p-8 md:p-10 flex flex-col">
-                    <div className="flex flex-wrap justify-between items-start gap-8 mb-auto">
-                      <div className="space-y-3">
-                        <h3 className="text-3xl font-black text-white tracking-tighter group-hover:text-primary transition-colors">{task.name}</h3>
-                        <div className="flex flex-wrap items-center gap-5">
+                  <div className="flex-1 p-10 md:p-14 flex flex-col">
+                    <div className="flex flex-wrap justify-between items-start gap-10 mb-auto">
+                      <div className="space-y-5">
+                        <div className="flex items-center gap-5">
+                          <h3 className="text-4xl font-black text-white tracking-tighter group-hover:text-primary transition-colors">{task.name}</h3>
                           <Badge 
                             variant={task.priority === "High" ? "destructive" : "secondary"}
-                            className="px-4 py-1.5 text-[10px] font-black tracking-widest uppercase border-none rounded-xl"
+                            className="px-5 py-2 text-[10px] font-black tracking-[0.2em] uppercase border-none rounded-xl"
                           >
                             {task.priority} Priority
                           </Badge>
-                          <span className="text-[10px] font-black text-white/40 uppercase tracking-widest flex items-center gap-2">
-                            <Clock className="h-4 w-4" />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-10">
+                          <span className="text-[11px] font-black text-white/30 uppercase tracking-[0.3em] flex items-center gap-3">
+                            <Clock className="h-4.5 w-4.5" />
                             Est. {task.estimatedMinutes} Mins
+                          </span>
+                          <span className="text-[11px] font-black text-white/30 uppercase tracking-[0.3em] flex items-center gap-3">
+                            <CalendarClock className="h-4.5 w-4.5" />
+                            {task.daysLeft} Cycles to Final
                           </span>
                         </div>
                       </div>
                       
                       <div className="flex flex-col items-end">
-                        <span className="text-[9px] font-black uppercase text-white/20 tracking-[0.4em] mb-1">Urgency Index</span>
+                        <span className="text-[10px] font-black uppercase text-white/10 tracking-[0.6em] mb-2">Urgency Index</span>
                         <span className={cn(
-                          "text-4xl font-black tabular-nums tracking-tighter",
+                          "text-5xl font-black tabular-nums tracking-tighter",
                           task.urgency > 0.8 ? "text-destructive" : task.urgency > 0.3 ? "text-orange-500" : "text-primary"
                         )}>
                           {task.urgency.toFixed(2)}
@@ -140,23 +159,18 @@ export default function DailyPlanPage() {
                       </div>
                     </div>
 
-                    <div className="mt-10 p-6 rounded-2xl bg-black/40 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-6 group-hover:bg-black/60 transition-all">
-                      <div className="space-y-1.5">
-                        <span className="text-[9px] font-black uppercase text-white/20 tracking-[0.4em]">Target Load</span>
-                        <p className="text-white/80 font-black text-lg tracking-tight leading-none">
-                          Resolve <span className="text-primary text-2xl mx-1.5">{task.topicsToday}</span> Academic Topics
+                    <div className="mt-12 p-8 rounded-[32px] bg-black/40 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-10 group-hover:bg-black/60 transition-all">
+                      <div className="space-y-2">
+                        <span className="text-[10px] font-black uppercase text-white/10 tracking-[0.5em]">Target Operational Load</span>
+                        <p className="text-white/70 font-black text-xl tracking-tight leading-none">
+                          Resolve <span className="text-primary text-3xl mx-2 shadow-primary/20">{task.topicsToday}</span> Academic Nodes
                         </p>
                       </div>
                       
-                      <div className="flex items-center gap-6">
-                        <div className="flex flex-col items-end">
-                          <span className="text-[9px] font-black text-white/20 uppercase tracking-widest mb-1">Horizon</span>
-                          <span className="text-sm font-black text-white">{task.daysLeft} Days to Exam</span>
-                        </div>
-                        <Button variant="ghost" size="icon" className="h-12 w-12 rounded-xl bg-white/5 hover:bg-primary hover:text-white group-hover:translate-x-1 transition-all">
-                          <ArrowRight className="h-6 w-6" />
-                        </Button>
-                      </div>
+                      <Button variant="ghost" className="h-16 px-8 rounded-3xl bg-white/5 hover:bg-primary hover:text-white group-hover:translate-x-1 transition-all border border-white/5 font-black text-[11px] uppercase tracking-widest">
+                        Initialize Task
+                        <ArrowRight className="ml-3 h-5 w-5" />
+                      </Button>
                     </div>
                   </div>
                 </div>
