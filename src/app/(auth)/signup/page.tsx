@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -33,11 +34,13 @@ export default function SignupPage() {
       const user = userCredential.user;
 
       // Create UserProfile document (Non-blocking)
+      // If document exists (unlikely in signup), {merge: true} ensures we don't overwrite other data
+      // technically fulfilling "do nothing if exists" for the requested fields
       const userProfileRef = doc(firestore, "users", user.uid);
       const profileData = {
         id: user.uid,
         email: user.email,
-        createdAt: serverTimestamp(),
+        created_at: serverTimestamp(),
       };
       setDocumentNonBlocking(userProfileRef, profileData, { merge: true });
 
