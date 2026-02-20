@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -18,7 +18,8 @@ import {
   Zap,
   ShieldAlert,
   HeartHandshake,
-  Workflow
+  Workflow,
+  ChevronRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -54,12 +55,15 @@ export default function AiAssistantPage() {
   const { data: messages, isLoading: messagesLoading } = useCollection(messagesQuery);
   const { data: subjects } = useCollection(subjectsQuery);
 
-  // Auto-scroll to bottom
+  // Robust Auto-scroll to bottom
   useEffect(() => {
     if (scrollRef.current) {
       const scrollContainer = scrollRef.current.querySelector('[data-radix-scroll-area-viewport]');
       if (scrollContainer) {
-        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        scrollContainer.scrollTo({
+          top: scrollContainer.scrollHeight,
+          behavior: 'smooth'
+        });
       }
     }
   }, [messages, isTyping]);
@@ -113,7 +117,6 @@ export default function AiAssistantPage() {
         timestamp: serverTimestamp(),
       });
     } catch (error: any) {
-      console.error("AI Assistant Error:", error);
       toast({
         variant: "destructive",
         title: "Neural Channel Failure",
@@ -125,25 +128,25 @@ export default function AiAssistantPage() {
   };
 
   const personalityConfig = {
-    coach: { icon: ShieldAlert, label: "Strict Coach", color: "text-destructive", bg: "bg-destructive/10" },
-    mentor: { icon: HeartHandshake, label: "Friendly Mentor", color: "text-emerald-600", bg: "bg-emerald-50" },
-    planner: { icon: Workflow, label: "Strategic Planner", color: "text-primary", bg: "bg-primary/10" },
+    coach: { icon: ShieldAlert, label: "Strict Coach", color: "text-destructive", bg: "bg-destructive/10", avatarBg: "bg-destructive" },
+    mentor: { icon: HeartHandshake, label: "Friendly Mentor", color: "text-emerald-600", bg: "bg-emerald-50", avatarBg: "bg-emerald-600" },
+    planner: { icon: Workflow, label: "Strategic Planner", color: "text-primary", bg: "bg-primary/10", avatarBg: "bg-primary" },
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col gap-6 animate-in fade-in duration-700">
+    <div className="p-4 md:p-8 max-w-5xl mx-auto h-[calc(100vh-140px)] flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3">
             <Badge variant="outline" className="px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-black border-primary/20 bg-primary/5 text-primary">
               Advanced Mentorship
             </Badge>
-            <div className="flex items-center gap-1 text-xs font-bold text-muted-foreground">
+            <div className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
               <Zap className="h-3 w-3 text-primary animate-pulse" />
-              Cognitive Context Active
+              Neural Channel Active
             </div>
           </div>
-          <h1 className="text-4xl font-black font-headline tracking-tighter text-slate-900 dark:text-slate-50">AI Study Assistant</h1>
+          <h1 className="text-4xl font-black font-headline tracking-tighter text-slate-900 dark:text-slate-50">AI Assistant</h1>
         </div>
 
         <Tabs 
@@ -172,14 +175,14 @@ export default function AiAssistantPage() {
         <CardHeader className="border-b border-border/50 bg-slate-50/50 dark:bg-slate-800/50 py-4 px-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className={cn("p-2 rounded-xl shadow-lg transition-all", personalityConfig[personality].bg)}>
+              <div className={cn("p-2.5 rounded-xl shadow-lg transition-all duration-300", personalityConfig[personality].bg)}>
                 {React.createElement(personalityConfig[personality].icon, { className: cn("h-5 w-5", personalityConfig[personality].color) })}
               </div>
               <div>
                 <CardTitle className="text-base font-black font-headline">{personalityConfig[personality].label}</CardTitle>
                 <div className="flex items-center gap-1.5">
                   <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Synchronized Path</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-70 italic">Optimizing Path...</span>
                 </div>
               </div>
             </div>
@@ -187,11 +190,12 @@ export default function AiAssistantPage() {
         </CardHeader>
 
         <CardContent className="flex-1 p-0 overflow-hidden relative">
-          <ScrollArea ref={scrollRef} className="h-full p-6">
-            <div className="flex flex-col gap-6 max-w-3xl mx-auto pb-6">
+          <ScrollArea ref={scrollRef} className="h-full">
+            <div className="flex flex-col gap-8 max-w-3xl mx-auto p-6 pb-12">
               {messagesLoading ? (
-                <div className="flex items-center justify-center py-20">
+                <div className="flex flex-col items-center justify-center py-32 gap-4">
                   <Loader2 className="h-8 w-8 text-primary animate-spin" />
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Syncing History</span>
                 </div>
               ) : messages && messages.length > 0 ? (
                 <>
@@ -204,34 +208,34 @@ export default function AiAssistantPage() {
                       )}
                     >
                       <Avatar className={cn(
-                        "h-9 w-9 rounded-xl shadow-md shrink-0 transition-colors",
-                        msg.role === "assistant" ? (personality === 'coach' ? "bg-destructive text-destructive-foreground" : personality === 'mentor' ? "bg-emerald-600 text-white" : "bg-primary text-primary-foreground") : "bg-muted"
+                        "h-10 w-10 rounded-2xl shadow-lg shrink-0 transition-all group-hover:scale-110",
+                        msg.role === "assistant" ? personalityConfig[personality].avatarBg : "bg-slate-100 dark:bg-slate-800"
                       )}>
                         {msg.role === "assistant" ? (
-                          <div className="flex items-center justify-center w-full h-full">
+                          <div className="flex items-center justify-center w-full h-full text-white">
                             {React.createElement(personalityConfig[personality].icon, { className: "h-5 w-5" })}
                           </div>
                         ) : (
-                          <div className="flex items-center justify-center w-full h-full text-muted-foreground">
+                          <div className="flex items-center justify-center w-full h-full text-slate-500">
                             <UserIcon className="h-5 w-5" />
                           </div>
                         )}
                       </Avatar>
                       
                       <div className={cn(
-                        "flex flex-col gap-1.5 max-w-[85%]",
+                        "flex flex-col gap-2 max-w-[80%]",
                         msg.role === "user" ? "items-end" : "items-start"
                       )}>
                         <div className={cn(
-                          "p-4 rounded-2xl text-sm font-medium leading-relaxed shadow-sm whitespace-pre-wrap",
+                          "p-4 md:p-5 rounded-[2rem] text-sm font-medium leading-relaxed shadow-sm whitespace-pre-wrap border border-transparent",
                           msg.role === "user" 
-                            ? "bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900 rounded-tr-none" 
-                            : "bg-muted/50 dark:bg-slate-800 rounded-tl-none border border-border/20"
+                            ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-tr-none" 
+                            : "bg-muted/40 dark:bg-slate-800 rounded-tl-none border-border/10"
                         )}>
                           {msg.content}
                         </div>
-                        <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground opacity-50 px-1">
-                          {msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Syncing...'}
+                        <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground opacity-40 px-2">
+                          {msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Synchronizing'}
                         </span>
                       </div>
                     </div>
@@ -239,29 +243,33 @@ export default function AiAssistantPage() {
                   {isTyping && (
                     <div className="flex gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
                       <Avatar className={cn(
-                        "h-9 w-9 rounded-xl shadow-md shrink-0",
-                        personality === 'coach' ? "bg-destructive text-destructive-foreground" : personality === 'mentor' ? "bg-emerald-600 text-white" : "bg-primary text-primary-foreground"
+                        "h-10 w-10 rounded-2xl shadow-lg shrink-0",
+                        personalityConfig[personality].avatarBg
                       )}>
-                        <div className="flex items-center justify-center w-full h-full">
+                        <div className="flex items-center justify-center w-full h-full text-white">
                           {React.createElement(personalityConfig[personality].icon, { className: "h-5 w-5" })}
                         </div>
                       </Avatar>
-                      <div className="bg-muted/50 dark:bg-slate-800 p-4 rounded-2xl rounded-tl-none border border-border/20 flex items-center gap-2">
-                        <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                        <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">Synthesizing Strategy...</span>
+                      <div className="bg-muted/40 dark:bg-slate-800 p-4 md:p-5 rounded-[2rem] rounded-tl-none flex flex-col gap-3 min-w-[140px]">
+                        <div className="flex items-center gap-1.5">
+                          <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]" />
+                          <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]" />
+                          <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce" />
+                        </div>
+                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Synthesizing Advice...</span>
                       </div>
                     </div>
                   )}
                 </>
               ) : (
-                <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 opacity-40">
-                  <div className="p-8 bg-slate-50 dark:bg-slate-800 rounded-full">
-                    <MessageSquare className="h-12 w-12 text-muted-foreground" />
+                <div className="flex flex-col items-center justify-center py-32 text-center space-y-6 opacity-40">
+                  <div className="p-10 bg-slate-50 dark:bg-slate-800 rounded-full ring-4 ring-slate-50/50">
+                    <MessageSquare className="h-16 w-16 text-muted-foreground" />
                   </div>
-                  <div className="space-y-1">
-                    <h3 className="text-xl font-black font-headline text-slate-900 dark:text-slate-50">Channel Open</h3>
-                    <p className="text-sm font-medium max-w-xs mx-auto">
-                      Choose your mentorship style above and begin your strategic uplink.
+                  <div className="space-y-2">
+                    <h3 className="text-2xl font-black font-headline text-slate-900 dark:text-slate-50">Strategic Uplink Ready</h3>
+                    <p className="text-sm font-medium max-w-xs mx-auto text-muted-foreground">
+                      Choose your mentorship style above and begin your context-aware consultation.
                     </p>
                   </div>
                 </div>
@@ -271,20 +279,20 @@ export default function AiAssistantPage() {
         </CardContent>
 
         <CardFooter className="p-4 bg-slate-50/50 dark:bg-slate-800/50 border-t border-border/50">
-          <form onSubmit={handleSend} className="flex gap-3 w-full max-w-4xl mx-auto">
+          <form onSubmit={handleSend} className="flex gap-3 w-full max-w-4xl mx-auto relative group">
             <Input 
               placeholder={`Query your ${personalityConfig[personality].label.toLowerCase()}...`} 
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isTyping}
-              className="h-12 rounded-xl bg-white dark:bg-slate-900 border-none shadow-inner font-medium focus-visible:ring-primary"
+              className="h-14 rounded-2xl bg-white dark:bg-slate-900 border-none shadow-inner pl-6 pr-14 font-medium focus-visible:ring-primary/20 focus-visible:ring-4 transition-all"
             />
             <Button 
               type="submit" 
               disabled={!input.trim() || isTyping}
               className={cn(
-                "h-12 w-12 rounded-xl shadow-xl transition-all hover:scale-105",
-                personality === 'coach' ? "bg-destructive hover:bg-destructive/90 shadow-destructive/20" : personality === 'mentor' ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20" : "bg-primary shadow-primary/20"
+                "absolute right-1 top-1 h-12 w-12 rounded-xl shadow-xl transition-all hover:scale-105 active:scale-95",
+                personality === 'coach' ? "bg-destructive hover:bg-destructive shadow-destructive/20" : personality === 'mentor' ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20" : "bg-primary shadow-primary/20"
               )}
             >
               {isTyping ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
@@ -295,4 +303,3 @@ export default function AiAssistantPage() {
     </div>
   );
 }
-
