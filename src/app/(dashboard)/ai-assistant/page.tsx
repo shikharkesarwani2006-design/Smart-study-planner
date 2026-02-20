@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -16,7 +15,7 @@ import {
   Loader2, 
   Sparkles,
   MessageSquare,
-  AlertCircle
+  Zap
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -68,7 +67,7 @@ export default function AiAssistantPage() {
 
     const chatRef = collection(firestore, "users", user.uid, "chat");
     
-    // 1. Save user message locally/to Firestore
+    // 1. Save user message to Firestore
     addDocumentNonBlocking(chatRef, {
       userId: user.uid,
       role: "user",
@@ -85,13 +84,13 @@ export default function AiAssistantPage() {
         daysLeft: calculateDaysLeft(s.exam_date),
       }));
 
-      // 3. Prepare recent history (last 5 messages)
-      const recentHistory = (messages || []).slice(-5).map(m => ({
+      // 3. Prepare recent history (last 10 messages)
+      const recentHistory = (messages || []).slice(-10).map(m => ({
         role: m.role as 'user' | 'assistant',
         content: m.content,
       }));
 
-      // 4. Call Genkit Flow
+      // 4. Call Genkit Flow with full context
       const response = await chatWithAssistant({
         message: userMessage,
         subjects: subjectContext,
@@ -109,8 +108,8 @@ export default function AiAssistantPage() {
       console.error("AI Assistant Error:", error);
       toast({
         variant: "destructive",
-        title: "Communication Interrupted",
-        description: "The AI assistant is temporarily unavailable. Please try again in a moment.",
+        title: "Mentorship Interrupted",
+        description: "The neural assistant encountered a processing error. Please retry.",
       });
     } finally {
       setIsTyping(false);
@@ -122,31 +121,31 @@ export default function AiAssistantPage() {
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-black border-primary/20 bg-primary/5 text-primary">
-            Cognitive Layer
+            Mentorship Layer
           </Badge>
           <div className="flex items-center gap-1 text-xs font-bold text-muted-foreground">
-            <Sparkles className="h-3 w-3 text-primary" />
-            Gemini-Powered Synthesis
+            <Zap className="h-3 w-3 text-primary animate-pulse" />
+            Context-Aware Intelligence
           </div>
         </div>
-        <h1 className="text-4xl font-black font-headline tracking-tighter text-slate-900 dark:text-slate-50">Study Assistant</h1>
-        <p className="text-muted-foreground text-lg font-medium">
-          Context-aware AI support for subject mastery and workload management.
+        <h1 className="text-4xl font-black font-headline tracking-tighter text-slate-900 dark:text-slate-50">AI Study Assistant</h1>
+        <p className="text-muted-foreground text-lg font-medium leading-tight">
+          Strategic guidance synthesized from your live subject mastery and pressure metrics.
         </p>
       </div>
 
-      <Card className="flex-1 flex flex-col overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-900">
-        <CardHeader className="border-b border-border/50 bg-slate-50/50 dark:bg-slate-800/50 py-4">
+      <Card className="flex-1 flex flex-col overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-900 ring-1 ring-slate-100 dark:ring-slate-800">
+        <CardHeader className="border-b border-border/50 bg-slate-50/50 dark:bg-slate-800/50 py-4 px-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-primary rounded-xl shadow-lg shadow-primary/20">
                 <Bot className="h-5 w-5 text-primary-foreground" />
               </div>
               <div>
-                <CardTitle className="text-base font-black font-headline">AI Tutor</CardTitle>
+                <CardTitle className="text-base font-black font-headline">Academic Mentor</CardTitle>
                 <div className="flex items-center gap-1.5">
                   <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Neural Link Active</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Neural Uplink Synchronized</span>
                 </div>
               </div>
             </div>
@@ -186,7 +185,7 @@ export default function AiAssistantPage() {
                       </Avatar>
                       
                       <div className={cn(
-                        "flex flex-col gap-1.5 max-w-[80%]",
+                        "flex flex-col gap-1.5 max-w-[85%]",
                         msg.role === "user" ? "items-end" : "items-start"
                       )}>
                         <div className={cn(
@@ -197,8 +196,8 @@ export default function AiAssistantPage() {
                         )}>
                           {msg.content}
                         </div>
-                        <span className="text-[9px] font-black uppercase tracking-tighter text-muted-foreground opacity-50 px-1">
-                          {msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Synchronizing...'}
+                        <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground opacity-50 px-1">
+                          {msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Syncing...'}
                         </span>
                       </div>
                     </div>
@@ -212,20 +211,20 @@ export default function AiAssistantPage() {
                       </Avatar>
                       <div className="bg-muted/50 dark:bg-slate-800 p-4 rounded-2xl rounded-tl-none border border-border/20 flex items-center gap-2">
                         <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Synthesizing Response...</span>
+                        <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Generating Strategy...</span>
                       </div>
                     </div>
                   )}
                 </>
               ) : (
                 <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 opacity-40">
-                  <div className="p-6 bg-slate-50 dark:bg-slate-800 rounded-full">
-                    <MessageSquare className="h-10 w-10 text-muted-foreground" />
+                  <div className="p-8 bg-slate-50 dark:bg-slate-800 rounded-full">
+                    <MessageSquare className="h-12 w-12 text-muted-foreground" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-xl font-bold font-headline">Neural Channel Established</h3>
+                    <h3 className="text-xl font-black font-headline text-slate-900 dark:text-slate-50">Neural Channel Established</h3>
                     <p className="text-sm font-medium max-w-xs mx-auto">
-                      Ask about your study schedule, specific subjects, or strategies. I have your full academic context.
+                      Ask for a study schedule, specific subject advice, or pressure management strategies.
                     </p>
                   </div>
                 </div>
@@ -237,7 +236,7 @@ export default function AiAssistantPage() {
         <CardFooter className="p-4 bg-slate-50/50 dark:bg-slate-800/50 border-t border-border/50">
           <form onSubmit={handleSend} className="flex gap-3 w-full max-w-4xl mx-auto">
             <Input 
-              placeholder="Query the neural assistant..." 
+              placeholder="Query the academic mentor..." 
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isTyping}

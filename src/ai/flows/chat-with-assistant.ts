@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A context-aware chat assistant for ExamSmart.
@@ -9,7 +8,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 
 const SubjectContextSchema = z.object({
   name: z.string(),
@@ -41,29 +40,29 @@ const prompt = ai.definePrompt({
   name: 'chatWithAssistantPrompt',
   input: { schema: ChatWithAssistantInputSchema },
   output: { schema: ChatWithAssistantOutputSchema },
-  prompt: `You are the ExamSmart Study Assistant, a dedicated AI tutor helping students optimize their exam preparation.
+  prompt: `You are an AI academic mentor. 
+Here is the student's current academic data: 
 
-You have access to the user's current academic profile:
 {{#each subjects}}
 - Subject: {{{name}}}
-  Progress: {{completionPercentage}}%
-  Stress Level: {{stressLevel}} (deterministic score)
-  Days Until Exam: {{daysLeft}}
+  Mastery: {{completionPercentage}}%
+  Stress Level: {{stressLevel}} (higher means more pressure)
+  Timeline: {{daysLeft}} days until exam
 {{/each}}
 
-User's Question: {{{message}}}
-
 Guidelines:
-1. Use the subject data to provide personalized, data-driven advice. 
-2. If a subject has a high stress level or a close deadline, prioritize it in your recommendations.
-3. Keep the tone professional, encouraging, and focused on academic success.
-4. If the user asks general questions, answer them but tie them back to their specific study load when relevant.
-5. Be concise but insightful.
+1. You are a professional academic mentor focused on student success.
+2. Give strategic advice based on the mastery levels, stress levels, and proximity to exams provided above.
+3. If a student is stressed or has a deadline very close, provide calming but actionable study strategies.
+4. Keep the tone encouraging, high-performance, and insightful.
+5. Be concise but structured in your responses.
 
 Recent History:
 {{#each history}}
 - {{{role}}}: {{{content}}}
 {{/each}}
+
+User's Question: {{{message}}}
 
 Response:`,
 });
