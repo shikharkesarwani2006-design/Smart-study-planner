@@ -44,17 +44,9 @@ const WeeklyReflectionInputSchema = z.object({
 export type WeeklyReflectionInput = z.infer<typeof WeeklyReflectionInputSchema>;
 
 const WeeklyReflectionOutputSchema = z.object({
-  overallSummary: z.string().describe('A summary of the overall academic progress.'),
-  weakestSubjectReflection: z
-    .string()
-    .describe('Reflection and suggested strategy for the weakest subject.'),
-  highestStressSubjectReflection: z
-    .string()
-    .describe('Reflection and suggested strategy for the highest stress subject.'),
-  closestExamReflection: z
-    .string()
-    .describe('Reflection and suggested strategy for the closest upcoming exam.'),
-  actionPlan: z.string().describe('A personalized action plan to improve study strategy for the upcoming week.'),
+  performanceSummary: z.string().describe('A concise summary of the current academic performance.'),
+  improvementSuggestions: z.array(z.string()).min(3).max(3).describe('Exactly 3 actionable improvement suggestions based on the data.'),
+  motivationLine: z.string().describe('A single powerful and personalized motivation line.'),
 });
 export type WeeklyReflectionOutput = z.infer<typeof WeeklyReflectionOutputSchema>;
 
@@ -62,7 +54,7 @@ const weeklyReflectionPrompt = ai.definePrompt({
   name: 'weeklyReflectionPrompt',
   input: {schema: WeeklyReflectionInputSchema},
   output: {schema: WeeklyReflectionOutputSchema},
-  prompt: `You are an AI study assistant providing a weekly reflection and action plan for a student.
+  prompt: `You are an AI study assistant providing a weekly reflection for a student.
 
 Here is the student's current progress data:
 Overall Progress: {{overallProgressPercentage}}%
@@ -83,14 +75,12 @@ Closest Exam:
   Subject: {{{closestExam.subjectName}}}
   Days Left: {{closestExam.daysLeft}}
 
-Based on this information, provide a structured weekly reflection. The reflection should:
-1.  Summarize the overall academic progress, highlighting positive aspects and areas for improvement.
-2.  Reflect on the 'weakest subject', explaining why it might be weak and suggesting specific strategies to improve.
-3.  Reflect on the 'highest stress subject', explaining potential reasons for high stress and proposing ways to manage it, including study techniques.
-4.  Address the 'closest exam', providing advice on how to prepare effectively given the remaining days.
-5.  Generate a personalized, actionable study plan for the upcoming week, focusing on balancing all subjects, prioritizing the weakest/highest stress subjects, and preparing for the closest exam.
+Based on this information, generate:
+1. A concise performance summary that highlights their momentum and identifies their biggest challenge.
+2. Exactly 3 actionable and specific improvement suggestions. One should address the weakest subject, one for the highest stress subject, and one for the closest exam.
+3. A single, powerful motivation line to keep them focused.
 
-Ensure the tone is encouraging, supportive, and motivational.`,
+Ensure the tone is encouraging and professional.`,
 });
 
 const generateWeeklyReflectionFlow = ai.defineFlow(
