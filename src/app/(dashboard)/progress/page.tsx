@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, doc, updateDoc, Timestamp, getDoc } from "firebase/firestore";
+import { collection, doc, updateDoc, serverTimestamp, getDoc } from "firebase/firestore";
 import { calculateDaysLeft, calculateStress } from "@/lib/db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -22,6 +22,7 @@ import {
   Clock
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function ProgressPage() {
   const { user } = useUser();
@@ -41,34 +42,48 @@ export default function ProgressPage() {
     if (!user || !firestore || !subject.id) return;
     try {
       const subjectRef = doc(firestore, "users", user.uid, "subjects", subject.id);
-      const newCompleted = Math.min(editValue, subject.total_topics);
-      const diff = newCompleted - subject.completed_topics;
+      const newCompleted = Math.min(Math.max(0, editValue), subject.total_topics);
+      const diff = newCompleted - (subject.completed_topics || 0);
 
       await updateDoc(subjectRef, {
         completed_topics: newCompleted,
-        last_update: Timestamp.now()
+        last_update: serverTimestamp()
       });
 
+      // Update XP and Level
       if (diff > 0) {
         const statsRef = doc(firestore, "users", user.uid, "stats", "main");
         const statsSnap = await getDoc(statsRef);
+        
         if (statsSnap.exists()) {
           const currentStats = statsSnap.data();
           const gainedXP = diff * 10;
-          const totalXP = (currentStats.level - 1) * 100 + currentStats.xp + gainedXP;
-          const calculatedLevel = Math.floor(totalXP / 100) + 1;
-          const calculatedXP = totalXP % 100;
+          
+          let totalXP = (currentStats.xp || 0) + gainedXP;
+          let currentLevel = currentStats.level || 1;
+          
+          // Level up logic (100 XP per level)
+          while (totalXP >= 100) {
+            totalXP -= 100;
+            currentLevel += 1;
+          }
 
           await updateDoc(statsRef, {
-            xp: calculatedXP,
-            level: calculatedLevel,
-            last_active: Timestamp.now()
+            xp: totalXP,
+            level: currentLevel,
+            lastActive: serverTimestamp()
+          });
+
+          toast({ 
+            title: `Progress Logged!`,
+            description: `You earned ${gainedXP} XP. Current Level: ${currentLevel}` 
           });
         }
+      } else {
+        toast({ title: "Progress updated!" });
       }
 
       setEditingId(null);
-      toast({ title: "Progress updated!" });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Error", description: error.message });
     }
@@ -118,7 +133,7 @@ export default function ProgressPage() {
           </Card>
         ) : (
           safeSubjects.map((subject) => {
-            const progress = (subject.completed_topics / subject.total_topics) * 100;
+            const progress = (subject.completed_topics / subject.total_topics) * 100 || 0;
             const daysLeft = calculateDaysLeft(subject.exam_date);
             const stress = calculateStress(subject);
             
@@ -141,7 +156,7 @@ export default function ProgressPage() {
                           </span>
                           <span className="flex items-center gap-1.5">
                             <CheckCircle2 className="h-4 w-4 text-green-500" />
-                            {subject.completed_topics} Completed
+                            {subject.completed_topics || 0} Completed
                           </span>
                         </div>
                       </div>
@@ -205,7 +220,7 @@ export default function ProgressPage() {
                           className="w-full bg-white font-bold hover:bg-primary hover:text-white transition-colors border-slate-200"
                           onClick={() => {
                             setEditingId(subject.id!);
-                            setEditValue(subject.completed_topics);
+                            setEditValue(subject.completed_topics || 0);
                           }}
                         >
                           <Edit2 className="h-4 w-4 mr-2" />

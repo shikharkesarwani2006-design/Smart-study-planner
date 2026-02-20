@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
-import { collection, doc } from "firebase/firestore";
+import { collection, doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { 
@@ -24,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 export default function DashboardPage() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const streakUpdated = useRef(false);
 
   const subjectsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -37,6 +39,48 @@ export default function DashboardPage() {
 
   const { data: subjects, isLoading: subjectsLoading } = useCollection(subjectsQuery);
   const { data: stats, isLoading: statsLoading } = useDoc(statsDocRef);
+
+  // Streak Management Logic
+  useEffect(() => {
+    if (!stats || !statsDocRef || streakUpdated.current) return;
+
+    const checkStreak = async () => {
+      const now = new Date();
+      const lastActiveDate = stats.lastActive?.toDate ? stats.lastActive.toDate() : new Date(stats.lastActive || now);
+      
+      const lastActive = new Date(lastActiveDate);
+      lastActive.setHours(0, 0, 0, 0);
+      
+      const today = new Date(now);
+      today.setHours(0, 0, 0, 0);
+
+      const diffInDays = Math.floor((today.getTime() - lastActive.getTime()) / (1000 * 60 * 60 * 24));
+
+      if (diffInDays === 1) {
+        // User returned exactly 1 day later, increment streak
+        streakUpdated.current = true;
+        await updateDoc(statsDocRef, {
+          streak: (stats.streak || 0) + 1,
+          lastActive: serverTimestamp()
+        });
+      } else if (diffInDays > 1) {
+        // User missed at least one day, reset streak to 1
+        streakUpdated.current = true;
+        await updateDoc(statsDocRef, {
+          streak: 1,
+          lastActive: serverTimestamp()
+        });
+      } else if (diffInDays === 0 && !stats.lastActive) {
+        // First time initialization if it wasn't set
+        streakUpdated.current = true;
+        await updateDoc(statsDocRef, {
+          lastActive: serverTimestamp()
+        });
+      }
+    };
+
+    checkStreak();
+  }, [stats, statsDocRef]);
 
   if (subjectsLoading || statsLoading) return (
     <div className="p-8 flex flex-col gap-6">
@@ -88,7 +132,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-black">{overallProgress.toFixed(1)}%</div>
-            <Progress value={overallProgress} className="h-2 mt-4 bg-white/20" />
+            <Progress value={overallProgress} className="h-2 mt-4 bg-white/20" indicatorClassName="bg-white" />
             <p className="text-[10px] mt-2 opacity-70 font-medium italic">Total completion across {safeSubjects.length} subjects</p>
           </CardContent>
         </Card>
@@ -109,19 +153,24 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-white">
+        <Card className="border-none shadow-lg bg-white overflow-hidden group">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Growth Level</CardTitle>
-            <div className="p-2 bg-yellow-50 rounded-full">
+            <div className="p-2 bg-yellow-50 rounded-full group-hover:bg-yellow-100 transition-colors">
               <Trophy className="h-5 w-5 text-yellow-500" />
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black text-slate-900">Rank {stats?.level || 1}</div>
-            <p className="text-[10px] mt-2 text-muted-foreground font-bold uppercase tracking-tighter">
-              {stats?.xp || 0} / 100 XP TO RANK { (stats?.level || 1) + 1 }
-            </p>
-            <Progress value={stats?.xp || 0} className="h-1.5 mt-1" />
+          <CardContent className="space-y-3">
+            <div className="flex items-baseline gap-2">
+              <span className="text-3xl font-black text-slate-900">Rank {stats?.level || 1}</span>
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex justify-between items-center text-[10px] font-black text-muted-foreground uppercase tracking-tighter">
+                <span>{stats?.xp || 0} XP</span>
+                <span>100 XP TO RANK {(stats?.level || 1) + 1}</span>
+              </div>
+              <Progress value={stats?.xp || 0} className="h-2" indicatorClassName="bg-yellow-500" />
+            </div>
           </CardContent>
         </Card>
 
