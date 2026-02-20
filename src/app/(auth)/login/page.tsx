@@ -22,6 +22,8 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
+    
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
@@ -30,9 +32,8 @@ export default function LoginPage() {
       toast({
         variant: "destructive",
         title: "Login failed",
-        description: error.message || "Invalid credentials",
+        description: error.message || "Invalid credentials. Please check your email and password.",
       });
-    } finally {
       setLoading(false);
     }
   };
