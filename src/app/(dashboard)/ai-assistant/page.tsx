@@ -1,9 +1,9 @@
+
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase";
 import { collection, query, orderBy, serverTimestamp } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -12,16 +12,13 @@ import {
   Send, 
   User as UserIcon, 
   Loader2, 
-  Sparkles,
-  MessageSquare,
-  Zap,
-  ShieldAlert,
   HeartHandshake,
+  ShieldAlert,
   Workflow,
-  Cpu,
   BrainCircuit,
   Terminal,
-  Activity
+  Activity,
+  AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -72,11 +69,14 @@ export default function AiAssistantPage() {
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || !user || !firestore || isTyping) return;
+    
     const userMessage = input.trim();
     setInput("");
     setIsTyping(true);
 
     const chatRef = collection(firestore, "users", user.uid, "chat");
+    
+    // Log user message to Firestore
     addDocumentNonBlocking(chatRef, {
       userId: user.uid,
       role: "user",
@@ -97,6 +97,7 @@ export default function AiAssistantPage() {
         content: m.content,
       }));
 
+      // Execute Intelligence Request via Secure Server Action
       const response = await chatWithAssistant({
         message: userMessage,
         subjects: subjectContext,
@@ -104,6 +105,7 @@ export default function AiAssistantPage() {
         history: recentHistory,
       });
 
+      // Log AI response to Firestore
       addDocumentNonBlocking(chatRef, {
         userId: user.uid,
         role: "assistant",
@@ -111,10 +113,11 @@ export default function AiAssistantPage() {
         timestamp: serverTimestamp(),
       });
     } catch (error: any) {
+      console.error("Assistant Error:", error);
       toast({ 
         variant: "destructive", 
-        title: "Link Fault", 
-        description: "Neural uplink interrupted. Recalibrate and retry." 
+        title: "Neural Link Fault", 
+        description: error.message || "Uplink interrupted. Please recalibrate and retry." 
       });
     } finally {
       setIsTyping(false);
@@ -126,21 +129,18 @@ export default function AiAssistantPage() {
       icon: ShieldAlert, 
       label: "Strict Coach", 
       color: "text-red-400", 
-      bg: "bg-red-500/10", 
       avatarBg: "bg-gradient-to-br from-red-600 to-red-900 shadow-[0_0_30px_rgba(239,68,68,0.5)]" 
     },
     mentor: { 
       icon: HeartHandshake, 
       label: "Friendly Mentor", 
       color: "text-emerald-400", 
-      bg: "bg-emerald-500/10", 
       avatarBg: "bg-gradient-to-br from-emerald-500 to-teal-800 shadow-[0_0_30px_rgba(16,185,129,0.5)]" 
     },
     planner: { 
       icon: Workflow, 
       label: "Strategic Planner", 
       color: "text-blue-400", 
-      bg: "bg-blue-500/10", 
       avatarBg: "bg-gradient-to-br from-blue-600 to-indigo-900 shadow-[0_0_30px_rgba(37,99,235,0.5)]" 
     },
   };

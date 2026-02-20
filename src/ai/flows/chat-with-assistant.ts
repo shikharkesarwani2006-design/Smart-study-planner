@@ -1,8 +1,10 @@
+
 'use server';
 /**
  * @fileOverview A context-aware chat assistant for ExamSmart with selectable personality modes.
+ * This flow executes on the server (acting as a Cloud Function) to secure API keys and logic.
  *
- * - chatWithAssistant - A function that handles the AI chat process.
+ * - chatWithAssistant - A server-side function that handles the AI chat process.
  * - ChatWithAssistantInput - The input type for the chatWithAssistant function.
  * - ChatWithAssistantOutput - The return type for the chatWithAssistant function.
  */
@@ -33,11 +35,7 @@ const ChatWithAssistantOutputSchema = z.object({
 });
 export type ChatWithAssistantOutput = z.infer<typeof ChatWithAssistantOutputSchema>;
 
-export async function chatWithAssistant(input: ChatWithAssistantInput): Promise<ChatWithAssistantOutput> {
-  return chatWithAssistantFlow(input);
-}
-
-const prompt = ai.definePrompt({
+const assistantPrompt = ai.definePrompt({
   name: 'chatWithAssistantPrompt',
   input: { schema: ChatWithAssistantInputSchema },
   output: { schema: ChatWithAssistantOutputSchema },
@@ -96,10 +94,23 @@ const chatWithAssistantFlow = ai.defineFlow(
     outputSchema: ChatWithAssistantOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    if (!output) {
-      throw new Error('Failed to generate assistant response.');
+    try {
+      const { output } = await assistantPrompt(input);
+      if (!output) {
+        throw new Error('AI Synthesis yielded no result.');
+      }
+      return output;
+    } catch (error: any) {
+      console.error('Genkit Flow Error:', error);
+      throw new Error(`Neural Link Error: ${error.message || 'Operation failed'}`);
     }
-    return output;
   }
 );
+
+/**
+ * Main server-side entry point for the AI Assistant.
+ * Acts as a secure "Cloud Function" for the chat interface.
+ */
+export async function chatWithAssistant(input: ChatWithAssistantInput): Promise<ChatWithAssistantOutput> {
+  return chatWithAssistantFlow(input);
+}
