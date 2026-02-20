@@ -27,7 +27,8 @@ import {
   PlusCircle, 
   Target,
   FileText,
-  Loader2
+  Loader2,
+  CheckCircle2
 } from "lucide-react";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
@@ -37,6 +38,7 @@ const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
   { icon: PlusCircle, label: "Add Subject", href: "/subjects/add" },
   { icon: Target, label: "Progress Tracking", href: "/progress" },
+  { icon: CheckCircle2, label: "Update Progress", href: "/update-progress" },
   { icon: Calendar, label: "Daily Tasks", href: "/daily-plan" },
   { icon: BarChart2, label: "Analytics", href: "/analytics" },
   { icon: FileText, label: "Weekly Reflection", href: "/reflection" },
