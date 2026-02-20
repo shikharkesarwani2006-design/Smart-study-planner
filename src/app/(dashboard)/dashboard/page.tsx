@@ -101,7 +101,7 @@ export default function DashboardPage() {
   }, [subjects, user, firestore]);
 
   if (subjectsLoading || statsLoading) return (
-    <div className="space-y-12 animate-in fade-in duration-700 p-12">
+    <div className="space-y-12 page-transition p-12">
       <div className="flex flex-col gap-6">
         <div className="h-6 w-32 bg-white/5 animate-pulse rounded-full" />
         <div className="h-16 w-80 bg-white/5 animate-pulse rounded-2xl" />
@@ -125,29 +125,28 @@ export default function DashboardPage() {
 
   return (
     <div className="max-w-[1600px] mx-auto space-y-24 pb-40 px-4 md:px-10">
-      {/* Premium Hero Section */}
       <section className="relative pt-12">
         <div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-primary/20 rounded-full blur-[160px] pointer-events-none animate-pulse" />
         <div className="absolute top-20 right-0 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none" />
         
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-16 relative z-10">
           <div className="space-y-8 max-w-4xl">
-            <div className="flex items-center gap-4 animate-in slide-in-from-left-4 duration-700">
+            <div className="flex items-center gap-4 animate-in slide-in-from-left-4 duration-300">
               <div className="h-px w-12 bg-primary/40" />
               <span className="text-[10px] font-black uppercase tracking-[0.6em] text-primary/80">Operational Intelligence</span>
             </div>
             
             <div className="space-y-4">
-              <h1 className="text-6xl md:text-9xl font-black font-headline tracking-tighter text-white leading-[0.85] animate-in slide-in-from-bottom-8 duration-700 delay-100">
+              <h1 className="text-6xl md:text-9xl font-black font-headline tracking-tighter text-white leading-[0.85] animate-in slide-in-from-bottom-8 duration-300">
                 Academic <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-600 italic">Command Center.</span>
               </h1>
-              <p className="text-muted-foreground/60 text-xl md:text-2xl font-medium max-w-2xl leading-relaxed animate-in fade-in duration-1000 delay-300">
+              <p className="mx-auto max-w-2xl text-muted-foreground/80 text-lg md:text-2xl font-medium animate-in fade-in duration-500 leading-relaxed">
                 Your neural study operations are active. Neural link synchronized at <span className="text-emerald-500 shadow-emerald-500/20 glow-primary">99.8% stability</span>.
               </p>
             </div>
 
-            <div className="flex items-center gap-6 pt-4 animate-in zoom-in-95 duration-700 delay-500">
+            <div className="flex items-center gap-6 pt-4 animate-in zoom-in-95 duration-300">
               <Button size="lg" className="rounded-2xl h-16 px-10 text-lg group bg-gradient-to-r from-blue-600 to-cyan-500 hover:scale-105 active:scale-95 transition-all shadow-[0_0_30px_rgba(37,99,235,0.4)]">
                 Initialize Session
                 <ChevronRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
@@ -166,9 +165,9 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="lg:w-[420px] animate-in slide-in-from-right-8 duration-1000 delay-200">
+          <div className="lg:w-[420px] animate-in slide-in-from-right-8 duration-500">
             {stats && (
-              <Card className="p-10 rounded-[32px] border-primary/20 bg-black/40 backdrop-blur-3xl relative overflow-hidden group hover:border-primary/40 transition-all duration-500">
+              <Card className="p-10 rounded-[32px] border-primary/20 bg-black/40 backdrop-blur-3xl relative overflow-hidden group hover:border-primary/40 transition-all duration-300">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent opacity-50" />
                 <div className="relative z-10 space-y-10">
                   <div className="flex items-center justify-between">
@@ -185,12 +184,7 @@ export default function DashboardPage() {
                       </div>
                       <span className="text-[11px] font-black text-primary uppercase tracking-widest">{Math.round(stats.xp || 0)} / 100 XP</span>
                     </div>
-                    <div className="relative h-4 w-full bg-white/5 rounded-full overflow-hidden p-1 border border-white/5">
-                      <div 
-                        className="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full transition-all duration-1000 ease-out shadow-[0_0_15px_rgba(14,165,233,0.5)]"
-                        style={{ width: `${stats.xp || 0}%` }}
-                      />
-                    </div>
+                    <Progress value={stats.xp || 0} className="h-4 bg-white/5 border border-white/5" indicatorClassName="bg-gradient-to-r from-blue-600 to-cyan-400 shadow-[0_0_15px_rgba(14,165,233,0.5)]" />
                   </div>
                 </div>
               </Card>
@@ -199,62 +193,18 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Futuristic Stat Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <CommandStatCard 
-          title="Overall Sync" 
-          value={`${overallProgress.toFixed(1)}%`} 
-          desc="System mastery nodes synchronized" 
-          icon={<Orbit />} 
-          variant="primary" 
-          animateDelay="delay-[100ms]"
-        />
-        <CommandStatCard 
-          title="Priority Directive" 
-          value={weakestSubject?.name || "Ready"} 
-          desc="Highest urgency learning node" 
-          icon={<Target />} 
-          variant="destructive" 
-          animateDelay="delay-[200ms]"
-        />
-        <CommandStatCard 
-          title="Neural Pressure" 
-          value={highestStressSubject ? calculateStress(highestStressSubject).toFixed(1) : "0.0"} 
-          desc="Deterministic stress intensity" 
-          icon={<Zap />} 
-          variant="warning" 
-          animateDelay="delay-[300ms]"
-        />
-        <CommandStatCard 
-          title="Time Horizon" 
-          value={closestExamSubject ? `${calculateDaysLeft(closestExamSubject.exam_date)}d` : "None"} 
-          desc="Proximal deadline proximity" 
-          icon={<Calendar />} 
-          variant="secondary" 
-          animateDelay="delay-[400ms]"
-        />
-        <CommandStatCard 
-          title="Core Modules" 
-          value={safeSubjects.length.toString()} 
-          desc="Active academic data strings" 
-          icon={<ClipboardList />} 
-          variant="default" 
-          animateDelay="delay-[500ms]"
-        />
-        <CommandStatCard 
-          title="Workload Depth" 
-          value={totalRemainingTopics.toString()} 
-          desc="Total outstanding topic bits" 
-          icon={<Layers />} 
-          variant="default" 
-          animateDelay="delay-[600ms]"
-        />
+        <CommandStatCard title="Overall Sync" value={`${overallProgress.toFixed(1)}%`} desc="System mastery nodes synchronized" icon={<Orbit />} variant="primary" />
+        <CommandStatCard title="Priority Directive" value={weakestSubject?.name || "Ready"} desc="Highest urgency learning node" icon={<Target />} variant="destructive" />
+        <CommandStatCard title="Neural Pressure" value={highestStressSubject ? calculateStress(highestStressSubject).toFixed(1) : "0.0"} desc="Deterministic stress intensity" icon={<Zap />} variant="warning" />
+        <CommandStatCard title="Time Horizon" value={closestExamSubject ? `${calculateDaysLeft(closestExamSubject.exam_date)}d` : "None"} desc="Proximal deadline proximity" icon={<Calendar />} variant="secondary" />
+        <CommandStatCard title="Core Modules" value={safeSubjects.length.toString()} desc="Active academic data strings" icon={<ClipboardList />} variant="default" />
+        <CommandStatCard title="Workload Depth" value={totalRemainingTopics.toString()} desc="Total outstanding topic bits" icon={<Layers />} variant="default" />
       </div>
 
-      {/* Advanced Control Hub */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        <Card className="lg:col-span-2 overflow-hidden relative group border-white/5 bg-white/[0.02]">
-          <div className="absolute -right-20 -bottom-20 p-8 opacity-[0.03] group-hover:scale-125 group-hover:rotate-12 transition-all duration-1000">
+        <Card className="lg:col-span-2 overflow-hidden relative group border-white/5 bg-white/[0.02] hover-lift">
+          <div className="absolute -right-20 -bottom-20 p-8 opacity-[0.03] group-hover:scale-125 group-hover:rotate-12 transition-all duration-700">
             <Sparkles className="h-96 w-96 text-primary" />
           </div>
           <CardHeader className="p-12 pb-0">
@@ -272,7 +222,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden border-white/5 bg-white/[0.02] flex flex-col">
+        <Card className="overflow-hidden border-white/5 bg-white/[0.02] flex flex-col hover-lift">
           <CardHeader className="p-12 pb-0">
             <div className="flex items-center justify-between mb-2">
               <CardTitle className="text-3xl font-black">Roadmap Status</CardTitle>
@@ -298,12 +248,7 @@ export default function DashboardPage() {
                       <span className="font-black text-white group-hover/item:text-primary transition-colors text-lg">{subject.name}</span>
                       <span className="text-[10px] font-black text-primary bg-primary/10 px-3 py-1.5 rounded-xl border border-primary/20">{Math.round(progress)}%</span>
                     </div>
-                    <div className="relative h-2.5 w-full bg-white/5 rounded-full overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-blue-600 to-cyan-400 transition-all duration-1000 ease-out"
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
+                    <Progress value={progress} className="h-2.5 bg-white/5 border-none" indicatorClassName="bg-gradient-to-r from-blue-600 to-cyan-400" />
                   </div>
                 );
               })
@@ -311,7 +256,7 @@ export default function DashboardPage() {
           </CardContent>
           <div className="p-8 pt-0">
             <Button asChild variant="ghost" className="w-full h-16 rounded-[24px] text-[10px] font-black uppercase tracking-[0.3em] group hover:bg-white/5 border border-transparent hover:border-white/5">
-              <Link href="/progress">
+              <Link href="/progress" className="flex items-center justify-center">
                 View All Nodes <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </Button>
@@ -322,7 +267,7 @@ export default function DashboardPage() {
   );
 }
 
-function CommandStatCard({ title, value, desc, icon, variant, animateDelay }: any) {
+function CommandStatCard({ title, value, desc, icon, variant }: any) {
   const variants: any = {
     primary: "border-primary/20 hover:border-primary/50 text-primary bg-primary/5",
     destructive: "border-destructive/20 hover:border-destructive/50 text-destructive bg-destructive/5",
@@ -333,11 +278,10 @@ function CommandStatCard({ title, value, desc, icon, variant, animateDelay }: an
 
   return (
     <Card className={cn(
-      "group relative p-10 rounded-[32px] transition-all duration-500 hover:-translate-y-2 animate-in fade-in slide-in-from-bottom-8 overflow-hidden",
-      variants[variant || 'default'],
-      animateDelay
+      "group relative p-10 rounded-[32px] transition-all duration-300 hover:-translate-y-2 animate-in fade-in slide-in-from-bottom-4 overflow-hidden",
+      variants[variant || 'default']
     )}>
-      <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:scale-110 group-hover:rotate-12 transition-all duration-700">
+      <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">
         {icon}
       </div>
       <div className="relative z-10 flex flex-col h-full justify-between gap-10">
@@ -372,13 +316,13 @@ function OperationButton({ href, icon, label, color }: any) {
     <Button 
       variant="outline" 
       className={cn(
-        "h-40 rounded-[32px] border-white/5 bg-black/40 backdrop-blur-3xl transition-all duration-500 flex flex-col items-center justify-center gap-6 group hover:scale-[1.02]",
+        "h-40 rounded-[32px] border-white/5 bg-black/40 backdrop-blur-3xl transition-all duration-300 flex flex-col items-center justify-center gap-6 group hover:scale-[1.02]",
         colors[color]
       )} 
       asChild
     >
       <Link href={href}>
-        <div className="p-5 bg-white/5 rounded-[20px] transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)]">
+        <div className="p-5 bg-white/5 rounded-[20px] transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)]">
           {icon}
         </div>
         <div className="flex items-center gap-2">

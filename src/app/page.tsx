@@ -25,8 +25,7 @@ export default function LandingPage() {
   );
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#02040a] text-foreground selection:bg-primary/30">
-      {/* Dynamic Background Elements */}
+    <div className="flex flex-col min-h-screen bg-[#02040a] text-foreground selection:bg-primary/30 page-transition">
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-cyan-600/10 rounded-full blur-[120px] animate-pulse delay-1000" />
@@ -52,22 +51,22 @@ export default function LandingPage() {
       <main className="flex-1 relative">
         <section className="relative py-24 md:py-40 lg:py-56 text-center">
           <div className="container mx-auto px-6 space-y-12">
-            <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full glass-morphism border border-white/10 text-primary font-black text-[10px] uppercase tracking-[0.3em] animate-in fade-in slide-in-from-top-4 duration-1000">
+            <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full glass-morphism border border-white/10 text-primary font-black text-[10px] uppercase tracking-[0.3em] animate-in fade-in slide-in-from-top-4 duration-500">
               <Sparkles className="h-3 w-3 fill-primary" />
               Intelligence Layer Activated
             </div>
             
             <div className="space-y-8 max-w-5xl mx-auto">
-              <h1 className="text-6xl md:text-9xl font-black font-headline tracking-tighter leading-[0.85] text-white animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-100">
+              <h1 className="text-6xl md:text-9xl font-black font-headline tracking-tighter leading-[0.85] text-white animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100">
                 Architect Your <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 italic">Academic Future.</span>
               </h1>
-              <p className="mx-auto max-w-2xl text-muted-foreground/80 text-lg md:text-2xl font-medium animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200 leading-relaxed">
+              <p className="mx-auto max-w-2xl text-muted-foreground/80 text-lg md:text-2xl font-medium animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200 leading-relaxed">
                 Deterministic preparation for the modern scholar. Context-aware AI mentoring, real-time stress analytics, and neural study operations.
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 pt-8">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-300 pt-8">
               <Link href="/signup">
                 <Button size="lg" className="h-16 px-12 text-lg group">
                   Initialize Profile
@@ -143,9 +142,9 @@ export default function LandingPage() {
 
 function FeatureCard({ icon, title, desc, accent }: any) {
   return (
-    <div className="flex flex-col items-start space-y-8 p-12 rounded-[24px] glass-morphism hover:bg-white/[0.05] hover:scale-[1.02] transition-all duration-500 group">
+    <div className="flex flex-col items-start space-y-8 p-12 rounded-[24px] glass-morphism hover-lift group">
       <div className={cn(
-        "p-4 rounded-2xl shadow-xl transition-transform group-hover:scale-110 group-hover:rotate-3 duration-500",
+        "p-4 rounded-2xl shadow-xl transition-transform group-hover:scale-110 group-hover:rotate-3 duration-300",
         accent === 'cyan' ? "bg-cyan-500/10 text-cyan-400" : "bg-blue-600/10 text-blue-500"
       )}>
         {icon}
