@@ -45,7 +45,7 @@ const navItems = [
   { icon: LayoutDashboard, label: "Command Center", href: "/dashboard" },
   { icon: PlusCircle, label: "Init Module", href: "/subjects/add" },
   { icon: Target, label: "Mastery Index", href: "/progress" },
-  { icon: CheckCircle2, label: "Log Operational", href: "/update-progress" },
+  { icon: CheckCircle2, label: "Log Progress", href: "/update-progress" },
   { icon: Calendar, label: "Mission Agenda", href: "/daily-plan" },
   { icon: Zap, label: "Stress Pulse", href: "/stress-meter" },
   { icon: BarChart2, label: "Intelligence", href: "/analytics" },
@@ -124,7 +124,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         className={cn(
                           "h-12 rounded-2xl px-4 transition-all duration-300 font-black text-[10px] uppercase tracking-widest group/nav",
                           pathname === item.href 
-                            ? "bg-primary text-white shadow-[0_10px_20px_-5px_rgba(14,165,233,0.4)] hover:bg-primary hover:text-white" 
+                            ? "bg-primary text-white shadow-[0_10px_20px_-5px_rgba(14,165,233,0.4)]" 
                             : "hover:bg-white/[0.05] text-white/50 hover:text-white"
                         )}
                       >
@@ -151,7 +151,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <SidebarMenuItem>
                 <SidebarMenuButton 
                   onClick={handleLogout} 
-                  className="h-12 rounded-2xl text-destructive/60 hover:bg-destructive/10 hover:text-destructive font-black text-[9px] uppercase tracking-[0.3em] transition-all duration-300 group/logout"
+                  className="h-12 rounded-2xl text-destructive/60 hover:bg-destructive/10 hover:text-destructive font-black text-[9px] uppercase tracking-[0.3em] transition-all duration-300 group/logout mt-auto"
                 >
                   <LogOut className="h-4 w-4 mr-3 transition-transform group-hover/logout:-translate-x-1" />
                   Logout

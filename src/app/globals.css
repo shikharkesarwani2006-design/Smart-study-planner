@@ -73,16 +73,11 @@ body::after {
 }
 
 .glass-morphism {
-  background: rgba(255, 255, 255, 0.035);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  @apply bg-white/[0.035] backdrop-blur-3xl border border-white/10 transition-all duration-300;
 }
 
 .glass-morphism:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.2);
+  @apply bg-white/[0.05] border-white/20;
 }
 
 .text-gradient {
@@ -94,12 +89,7 @@ body::after {
 }
 
 .hover-lift {
-  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
-}
-.hover-lift:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 40px 80px -20px rgba(0,0,0,0.6);
-  border-color: rgba(255, 255, 255, 0.15);
+  @apply transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-2xl hover:border-white/20;
 }
 
 @keyframes float {
@@ -128,24 +118,18 @@ body::after {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(14, 165, 233, 0.25);
+  @apply bg-white/10 rounded-full hover:bg-primary/30 transition-colors;
 }
 
 .font-headline {
-  font-weight: 900;
-  letter-spacing: -0.06em;
-  line-height: 0.9;
-}
-
-.section-spacing {
-  @apply py-24 md:py-32;
+  @apply font-black tracking-tighter leading-[0.9];
 }
 
 .page-transition {
-  @apply animate-in fade-in slide-in-from-bottom-4 duration-300;
-  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  @apply animate-in fade-in slide-in-from-bottom-2 duration-500 ease-out fill-mode-forwards;
+}
+
+/* Smooth Navigation Active State */
+[data-active="true"] {
+  @apply shadow-[0_10px_30px_-5px_rgba(14,165,233,0.3)] scale-[1.02];
 }
