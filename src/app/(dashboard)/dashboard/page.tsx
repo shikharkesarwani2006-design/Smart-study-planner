@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -138,7 +139,7 @@ export default function DashboardPage() {
             </div>
             
             <div className="space-y-8">
-              <h1 className="text-5xl md:text-7xl font-headline tracking-tighter text-white animate-in slide-in-from-bottom-12 duration-1000">
+              <h1 className="text-6xl md:text-7xl font-headline tracking-tighter text-white animate-in slide-in-from-bottom-12 duration-1000">
                 Command <br />
                 <span className="text-primary italic opacity-90">Workspace.</span>
               </h1>
