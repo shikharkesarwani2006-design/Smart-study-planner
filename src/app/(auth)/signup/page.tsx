@@ -36,6 +36,7 @@ export default function SignupPage() {
       const docSnap = await getDoc(userProfileRef);
       if (!docSnap.exists()) {
         setDocumentNonBlocking(userProfileRef, {
+          id: user.uid,
           email: user.email,
           created_at: serverTimestamp(),
         }, { merge: true });
