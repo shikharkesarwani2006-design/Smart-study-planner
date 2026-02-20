@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -35,8 +34,7 @@ import {
   MessageSquare,
   Activity,
   Cpu,
-  ShieldCheck,
-  Sparkles
+  ShieldCheck
 } from "lucide-react";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
@@ -91,8 +89,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <SidebarProvider>
       <div className="flex min-h-screen bg-[#02040a] w-full selection:bg-primary/30">
         <Sidebar className="border-r border-white/5 bg-black/60 backdrop-blur-3xl transition-all duration-300">
-          <SidebarHeader className="p-6 pb-4">
-            <Link href="/dashboard" className="flex flex-col gap-4 group">
+          <SidebarHeader className="p-8 pb-8">
+            <Link href="/dashboard" className="flex flex-col gap-6 group">
               <div className="flex items-center gap-4">
                 <div className="relative">
                   <div className="p-3 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-2xl shadow-[0_0_30px_rgba(37,99,235,0.3)] group-hover:rotate-6 transition-all duration-300 relative z-10">
@@ -113,11 +111,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </Link>
           </SidebarHeader>
 
-          <SidebarContent className="px-4 py-4">
+          <SidebarContent className="px-6 py-10">
             <SidebarGroup>
-              <SidebarGroupLabel className="px-2 mb-6 text-[9px] font-black uppercase tracking-[0.6em] text-primary/60">Mainframe Ops</SidebarGroupLabel>
+              <SidebarGroupLabel className="px-2 mb-8 text-[9px] font-black uppercase tracking-[0.6em] text-primary/60">Mainframe Ops</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu className="gap-2">
+                <SidebarMenu className="gap-4">
                   {navItems.map((item) => (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton 
@@ -148,7 +146,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </SidebarGroup>
           </SidebarContent>
 
-          <SidebarFooter className="p-6 border-t border-white/5 bg-white/[0.02]">
+          <SidebarFooter className="p-8 border-t border-white/5 bg-white/[0.02]">
             <SidebarMenu className="mt-8">
               <SidebarMenuItem>
                 <SidebarMenuButton 
