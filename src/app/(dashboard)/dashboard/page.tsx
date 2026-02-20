@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from "@/firebase";
-import { collection, doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
+import { collection, doc, serverTimestamp } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { 
@@ -18,7 +18,8 @@ import {
   Activity,
   ShieldCheck,
   ClipboardList,
-  ChevronRight
+  ChevronRight,
+  Star
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -63,19 +64,19 @@ export default function DashboardPage() {
 
       if (diffInDays === 1) {
         streakUpdated.current = true;
-        await updateDoc(statsDocRef, {
+        updateDocumentNonBlocking(statsDocRef, {
           streak: (stats.streak || 0) + 1,
           lastActive: serverTimestamp()
         });
       } else if (diffInDays > 1) {
         streakUpdated.current = true;
-        await updateDoc(statsDocRef, {
+        updateDocumentNonBlocking(statsDocRef, {
           streak: 1,
           lastActive: serverTimestamp()
         });
       } else if (diffInDays === 0 && !stats.lastActive) {
         streakUpdated.current = true;
-        await updateDoc(statsDocRef, {
+        updateDocumentNonBlocking(statsDocRef, {
           lastActive: serverTimestamp()
         });
       }
@@ -113,7 +114,7 @@ export default function DashboardPage() {
 
             if (addedBacklog > 0) {
               const subjectRef = doc(firestore, "users", user.uid, "subjects", subject.id);
-              updateDoc(subjectRef, {
+              updateDocumentNonBlocking(subjectRef, {
                 backlog_topics: (subject.backlog_topics || 0) + addedBacklog,
                 last_update: serverTimestamp()
               });
@@ -179,16 +180,19 @@ export default function DashboardPage() {
           </div>
           
           {stats && (
-            <div className="bg-card p-5 rounded-3xl shadow-xl border border-border/50 flex items-center gap-5 min-w-[280px]">
-              <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
-                <Trophy className="h-7 w-7" />
+            <div className="bg-card p-5 rounded-3xl shadow-xl border border-border/50 flex items-center gap-5 min-w-[320px]">
+              <div className="h-14 w-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary group transition-all duration-300">
+                <Trophy className="h-7 w-7 group-hover:scale-110" />
               </div>
               <div className="space-y-2 flex-1">
                 <div className="flex justify-between items-end">
-                  <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Rank {stats.level}</span>
-                  <span className="text-[11px] font-black text-primary">{Math.round(stats.xp || 0)}/100 XP</span>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Mastery Rank</span>
+                    <span className="text-lg font-black text-foreground">Level {stats.level}</span>
+                  </div>
+                  <span className="text-[11px] font-black text-primary bg-primary/5 px-2 py-0.5 rounded-lg">{Math.round(stats.xp || 0)} / 100 XP</span>
                 </div>
-                <Progress value={stats.xp || 0} className="h-2" />
+                <Progress value={stats.xp || 0} className="h-2.5 bg-muted/50" indicatorClassName="bg-primary shadow-[0_0_10px_hsl(var(--primary)/0.3)]" />
               </div>
             </div>
           )}
@@ -251,7 +255,7 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent className="p-8 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-            <ActionLink href="/update-progress" icon={<Activity />} label="Log Progress" color="primary" />
+            <ActionLink href="/update-progress" icon={<Star />} label="Log Progress" color="primary" />
             <ActionLink href="/daily-plan" icon={<Calendar />} label="Today's Load" color="primary" />
             <ActionLink href="/stress-meter" icon={<Zap />} label="Stress Pulse" color="secondary" />
             <ActionLink href="/analytics" icon={<TrendingUp />} label="Deep Insights" color="destructive" />
