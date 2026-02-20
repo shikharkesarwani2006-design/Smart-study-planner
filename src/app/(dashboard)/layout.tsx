@@ -145,7 +145,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <ThemeToggle />
               <div className="h-8 w-px bg-border/50 mx-2 hidden md:block" />
               <div className="flex flex-col items-end hidden md:flex">
-                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none mb-1">Authenticated</span>
+                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none mb-1 text-right">Authenticated</span>
                 <span className="text-sm font-bold text-foreground">
                   {user.email?.split('@')[0]}
                 </span>

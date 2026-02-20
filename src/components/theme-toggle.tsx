@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect } from "react";
@@ -47,13 +46,13 @@ export function ThemeToggle() {
       variant="ghost" 
       size="icon" 
       onClick={toggleTheme}
-      className="rounded-full hover:bg-accent transition-colors duration-300"
+      className="rounded-full hover:bg-accent transition-all duration-300 h-10 w-10"
       title={settings?.theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
     >
       {settings?.theme === "dark" ? (
-        <Sun className="h-5 w-5 text-yellow-400" />
+        <Sun className="h-5 w-5 text-yellow-400 animate-in zoom-in-50 duration-300" />
       ) : (
-        <Moon className="h-5 w-5 text-slate-700" />
+        <Moon className="h-5 w-5 text-slate-700 animate-in zoom-in-50 duration-300" />
       )}
     </Button>
   );
