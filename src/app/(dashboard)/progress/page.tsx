@@ -21,7 +21,9 @@ import {
   Layers,
   Clock,
   TrendingUp,
-  History
+  History,
+  Cpu,
+  Orbit
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -52,7 +54,6 @@ export default function ProgressPage() {
         last_update: serverTimestamp()
       });
 
-      // Update XP and Level logic (Consistent with XP system)
       if (diff > 0) {
         const statsRef = doc(firestore, "users", user.uid, "stats", "main");
         const statsSnap = await getDoc(statsRef);
@@ -75,47 +76,47 @@ export default function ProgressPage() {
           });
 
           toast({ 
-            title: `Milestone Logged!`,
-            description: `You earned ${gainedXP} XP. You are now Level ${currentLevel}.` 
+            title: `Sync Complete`,
+            description: `Intelligence nodes updated. +${gainedXP} XP earned.` 
           });
         }
       } else {
-        toast({ title: "Progress adjusted." });
+        toast({ title: "Memory matrix adjusted." });
       }
 
       setEditingId(null);
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Update Failed", description: error.message });
+      toast({ variant: "destructive", title: "Sync Fault", description: error.message });
     }
   };
 
   const getProgressColor = (percent: number) => {
-    if (percent >= 70) return "bg-emerald-500";
-    if (percent >= 40) return "bg-amber-500";
-    return "bg-destructive";
+    if (percent >= 70) return "bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)]";
+    if (percent >= 40) return "bg-primary shadow-[0_0_15px_rgba(14,165,233,0.5)]";
+    return "bg-destructive shadow-[0_0_15_rgba(239,68,68,0.5)]";
   };
 
   const getDifficultyBadge = (diff: number) => {
-    const labels = ["Beginner", "Intermediate", "Challenging", "Advanced", "Expert"];
+    const labels = ["T1: Routine", "T2: Standard", "T3: Elevated", "T4: Intensive", "T5: Critical"];
     const colors = [
-      "bg-emerald-50 text-emerald-700 border-emerald-100",
-      "bg-blue-50 text-blue-700 border-blue-100",
-      "bg-indigo-50 text-indigo-700 border-indigo-100",
-      "bg-orange-50 text-orange-700 border-orange-100",
-      "bg-red-50 text-red-700 border-red-100"
+      "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+      "text-blue-400 bg-blue-500/10 border-blue-500/20",
+      "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
+      "text-orange-400 bg-orange-500/10 border-orange-500/20",
+      "text-red-400 bg-red-500/10 border-red-500/20"
     ];
     return (
-      <Badge variant="outline" className={cn("px-2.5 py-0.5 font-bold tracking-tight text-[10px] uppercase", colors[diff-1])}>
-        {labels[diff-1]} ({diff})
+      <Badge variant="outline" className={cn("px-4 py-1 font-black tracking-widest text-[9px] uppercase rounded-full", colors[diff-1])}>
+        {labels[diff-1]}
       </Badge>
     );
   };
 
   if (isLoading) return (
-    <div className="p-8 space-y-6 max-w-5xl mx-auto">
-      <div className="h-10 w-64 bg-slate-200 animate-pulse rounded-xl" />
-      <div className="grid gap-6">
-        {[1, 2, 3].map(i => <div key={i} className="h-48 bg-slate-100 animate-pulse rounded-3xl" />)}
+    <div className="p-12 space-y-8 max-w-5xl mx-auto">
+      <div className="h-10 w-48 bg-white/5 animate-pulse rounded-full" />
+      <div className="space-y-8">
+        {[1, 2, 3].map(i => <div key={i} className="h-64 bg-white/5 animate-pulse rounded-[40px]" />)}
       </div>
     </div>
   );
@@ -123,29 +124,30 @@ export default function ProgressPage() {
   const safeSubjects = subjects || [];
 
   return (
-    <div className="p-6 md:p-10 max-w-5xl mx-auto flex flex-col gap-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex flex-col gap-3">
-        <Badge variant="outline" className="w-fit px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-black border-primary/20 bg-primary/5 text-primary">
-          Strategic Monitoring
+    <div className="p-6 md:p-10 max-w-6xl mx-auto flex flex-col gap-12">
+      <div className="space-y-3">
+        <Badge variant="outline" className="px-4 py-1 text-[10px] uppercase tracking-[0.4em] font-black border-primary/20 bg-primary/5 text-primary rounded-full">
+          Telemetry Dashboard
         </Badge>
-        <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-slate-900 dark:text-slate-50">Subject Mastery</h1>
-        <p className="text-muted-foreground text-lg font-medium leading-relaxed max-w-2xl">
-          Visualizing preparation velocity across your entire academic portfolio.
+        <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-white">Subject Mastery Index</h1>
+        <p className="text-muted-foreground/60 text-lg font-medium max-w-2xl">
+          Visualizing neural preparation velocity across all operational academic strings.
         </p>
       </div>
 
-      <div className="grid gap-8">
+      <div className="grid gap-10">
         {safeSubjects.length === 0 ? (
-          <Card className="bg-slate-50 dark:bg-slate-900/40 border-dashed border-2 flex flex-col items-center justify-center py-24 text-center">
-            <div className="p-6 bg-white dark:bg-slate-800 rounded-full shadow-xl mb-6 text-slate-300">
-              <History className="h-12 w-12" />
-            </div>
-            <h3 className="text-2xl font-black font-headline mb-2 text-slate-800 dark:text-slate-200">Workspace Vacant</h3>
-            <p className="text-muted-foreground max-w-xs mb-8 font-medium">
-              Initialize your academic tracker by registering your first subject module.
+          <Card className="p-24 flex flex-col items-center justify-center text-center border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[48px] border-dashed">
+            <Orbit className="h-24 w-24 text-white/5 mb-8 animate-spin-slow" />
+            <h3 className="text-3xl font-black text-white mb-3">No Active Modules</h3>
+            <p className="text-muted-foreground/60 max-w-sm mb-10 font-medium leading-relaxed">
+              Your academic tracking matrix is empty. Initialize your first module to begin monitoring.
             </p>
-            <Button asChild size="lg" className="rounded-2xl px-8 font-black shadow-lg shadow-primary/20">
-              <a href="/subjects/add">Register Subject</a>
+            <Button asChild size="lg" className="rounded-2xl h-16 px-10 shadow-2xl group">
+              <a href="/subjects/add">
+                Initialize Node
+                <Cpu className="ml-2 h-5 w-5 group-hover:rotate-12 transition-all" />
+              </a>
             </Button>
           </Card>
         ) : (
@@ -155,117 +157,116 @@ export default function ProgressPage() {
             const stress = calculateStress(subject);
             
             return (
-              <Card key={subject.id} className="group overflow-hidden border-none shadow-xl bg-white dark:bg-slate-900 hover:shadow-2xl transition-all duration-500">
+              <Card key={subject.id} className="group overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[40px] hover:border-white/10 transition-all duration-700 hover:shadow-[0_0_60px_rgba(0,0,0,0.5)]">
                 <div className="flex flex-col lg:flex-row">
-                  {/* Subject Details & Progress */}
-                  <div className="p-8 flex-1 space-y-8">
-                    <div className="flex flex-wrap justify-between items-start gap-6">
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-3">
-                          <h3 className="text-3xl font-black font-headline text-slate-900 dark:text-slate-50 tracking-tighter">
+                  {/* Strategic Telemetry */}
+                  <div className="p-10 md:p-12 flex-1 space-y-12">
+                    <div className="flex flex-wrap justify-between items-start gap-8">
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-center gap-5">
+                          <h3 className="text-4xl font-black text-white tracking-tighter group-hover:text-primary transition-colors">
                             {subject.name}
                           </h3>
                           {getDifficultyBadge(subject.difficulty)}
                         </div>
-                        <div className="flex items-center gap-5 text-[11px] font-black uppercase tracking-widest text-muted-foreground">
-                          <span className="flex items-center gap-2">
-                            <Layers className="h-4 w-4 text-slate-400" />
-                            {subject.total_topics} Topics Total
+                        <div className="flex items-center gap-8 text-[10px] font-black uppercase tracking-[0.3em] text-white/30">
+                          <span className="flex items-center gap-2.5">
+                            <Layers className="h-4 w-4" />
+                            {subject.total_topics} Total Nodes
                           </span>
-                          <span className="flex items-center gap-2">
+                          <span className="flex items-center gap-2.5">
                             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                             {subject.completed_topics || 0} Resolved
                           </span>
                         </div>
                       </div>
                       
-                      <div className="flex items-center gap-4">
-                        <div className="flex flex-col items-end">
-                          <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest opacity-60">Timeline</span>
-                          <Badge 
-                            variant={daysLeft < 7 ? "destructive" : "secondary"} 
-                            className="h-8 px-4 text-xs font-black uppercase tracking-widest border-none shadow-sm"
-                          >
-                            <Clock className="h-3.5 w-3.5 mr-2" />
-                            {daysLeft} Days Out
-                          </Badge>
-                        </div>
+                      <div className="flex flex-col items-end">
+                        <span className="text-[9px] font-black uppercase text-white/20 tracking-[0.4em] mb-2">Time Horizon</span>
+                        <Badge 
+                          variant={daysLeft < 7 ? "destructive" : "secondary"} 
+                          className="h-10 px-5 text-[10px] font-black uppercase tracking-[0.2em] border-none shadow-2xl rounded-xl"
+                        >
+                          <Clock className="h-4 w-4 mr-3" />
+                          {daysLeft} Days Remaining
+                        </Badge>
                       </div>
                     </div>
 
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-end">
-                        <div className="flex items-center gap-2">
-                          <TrendingUp className="h-4 w-4 text-primary" />
-                          <span className="text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground">Preparation Depth</span>
+                    <div className="space-y-6">
+                      <div className="flex justify-between items-end px-1">
+                        <div className="flex items-center gap-3">
+                          <TrendingUp className="h-5 w-5 text-primary animate-pulse" />
+                          <span className="text-[10px] font-black uppercase tracking-[0.5em] text-white/20">Mastery Sync Status</span>
                         </div>
-                        <span className="text-3xl font-black text-slate-900 dark:text-slate-50 tabular-nums tracking-tighter">
-                          {Math.round(progress)}%
+                        <span className="text-5xl font-black text-white tabular-nums tracking-tighter">
+                          {Math.round(progress)}<span className="text-xl text-white/20 ml-1">%</span>
                         </span>
                       </div>
-                      <Progress 
-                        value={progress} 
-                        className="h-4 bg-slate-100 dark:bg-slate-800 shadow-inner" 
-                        indicatorClassName={cn("transition-all duration-1000 ease-out", getProgressColor(progress))}
-                      />
+                      <div className="relative h-5 w-full bg-white/5 rounded-full overflow-hidden p-1 border border-white/5">
+                        <div 
+                          className={cn("h-full rounded-full transition-all duration-1000 ease-out", getProgressColor(progress))}
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
                     </div>
                   </div>
 
-                  {/* Actions & Analytics */}
-                  <div className="bg-slate-50/50 dark:bg-slate-800/40 border-t lg:border-t-0 lg:border-l border-slate-100 dark:border-slate-800 p-8 lg:w-80 flex flex-col justify-center gap-6">
+                  {/* Operation Terminal */}
+                  <div className="bg-black/40 backdrop-blur-2xl border-t lg:border-t-0 lg:border-l border-white/5 p-10 md:p-12 lg:w-[380px] flex flex-col justify-center gap-10">
                     {editingId === subject.id ? (
-                      <div className="space-y-4 animate-in fade-in zoom-in-95 duration-200">
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground block text-center">Adjust Topics Resolved</Label>
-                        <div className="flex flex-col gap-3">
+                      <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+                        <div className="space-y-2">
+                          <Label className="text-[9px] font-black uppercase tracking-[0.4em] text-white/30 block text-center">Node Delta Update</Label>
                           <div className="relative">
                             <Input 
                               type="number" 
-                              className="bg-white dark:bg-slate-900 font-black text-center text-xl h-14 rounded-2xl border-none shadow-inner"
+                              className="bg-black/60 border-white/10 text-white font-black text-center text-2xl h-16 rounded-2xl focus-visible:ring-primary shadow-2xl"
                               value={editValue} 
                               min={0}
                               max={subject.total_topics}
                               onChange={(e) => setEditValue(parseInt(e.target.value) || 0)} 
                             />
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-muted-foreground uppercase">Topics</span>
+                            <span className="absolute right-6 top-1/2 -translate-y-1/2 text-[9px] font-black text-white/20 uppercase tracking-widest">Nodes</span>
                           </div>
-                          <div className="flex gap-2">
-                            <Button className="flex-1 h-12 rounded-xl font-black shadow-lg shadow-primary/20" onClick={() => handleUpdate(subject)}>
-                              <Save className="h-4 w-4 mr-2" />
-                              Commit
-                            </Button>
-                            <Button variant="outline" size="icon" className="h-12 w-12 rounded-xl" onClick={() => setEditingId(null)}>
-                              <X className="h-5 w-5" />
-                            </Button>
-                          </div>
+                        </div>
+                        <div className="flex gap-4">
+                          <Button className="flex-1 h-14 rounded-2xl font-black shadow-primary/20" onClick={() => handleUpdate(subject)}>
+                            <Save className="h-4 w-4 mr-2" />
+                            Commit
+                          </Button>
+                          <Button variant="outline" size="icon" className="h-14 w-14 rounded-2xl border-white/10 hover:bg-white/5" onClick={() => setEditingId(null)}>
+                            <X className="h-6 w-6" />
+                          </Button>
                         </div>
                       </div>
                     ) : (
-                      <div className="space-y-6">
+                      <div className="space-y-10">
                         <div className="flex justify-between items-center px-2">
                           <div className="flex flex-col">
-                            <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Stress Pulse</span>
-                            <div className="flex items-center gap-2 mt-1">
-                              <Thermometer className={cn("h-4 w-4", stress > 10 ? "text-destructive" : stress > 4 ? "text-orange-500" : "text-emerald-500")} />
-                              <span className="text-xl font-black text-slate-900 dark:text-slate-50 tabular-nums">{stress.toFixed(1)}</span>
+                            <span className="text-[9px] font-black uppercase text-white/20 tracking-[0.4em]">Pressure Score</span>
+                            <div className="flex items-center gap-3 mt-1.5">
+                              <Thermometer className={cn("h-5 w-5", stress > 10 ? "text-destructive shadow-[0_0_15px_rgba(239,68,68,0.5)]" : stress > 4 ? "text-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.5)]" : "text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)]")} />
+                              <span className="text-3xl font-black text-white tabular-nums tracking-tighter">{stress.toFixed(1)}</span>
                             </div>
                           </div>
-                          <Badge variant="outline" className="border-none bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase tracking-tighter">
-                            URGENCY {((subject.difficulty / Math.max(daysLeft, 1))).toFixed(2)}
+                          <Badge variant="outline" className="border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl text-white/40">
+                            Urgency {((subject.difficulty / Math.max(daysLeft, 1))).toFixed(2)}
                           </Badge>
                         </div>
                         
                         <Button 
-                          className="w-full h-14 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-2 border-slate-200 dark:border-slate-800 hover:border-primary hover:bg-primary/5 dark:hover:bg-primary/5 transition-all group/btn flex items-center justify-between px-6"
+                          className="w-full h-16 rounded-[24px] bg-white/5 text-white border-white/10 hover:border-primary hover:bg-primary/5 transition-all group/btn flex items-center justify-between px-8 shadow-2xl"
                           onClick={() => {
                             setEditingId(subject.id!);
                             setEditValue(subject.completed_topics || 0);
                           }}
                         >
-                          <div className="flex items-center gap-3">
-                            <Edit2 className="h-5 w-5 text-primary group-hover/btn:scale-110 transition-transform" />
-                            <span className="font-black uppercase tracking-widest text-xs">Log Progress</span>
+                          <div className="flex items-center gap-4">
+                            <Edit2 className="h-5 w-5 text-primary group-hover/btn:rotate-12 transition-all" />
+                            <span className="font-black uppercase tracking-[0.2em] text-[11px]">Sync Progress</span>
                           </div>
-                          <TrendingUp className="h-4 w-4 opacity-30" />
+                          <TrendingUp className="h-4 w-4 opacity-20 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-all" />
                         </Button>
                       </div>
                     )}

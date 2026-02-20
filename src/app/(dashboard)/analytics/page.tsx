@@ -44,19 +44,18 @@ export default function AnalyticsPage() {
 
   if (isLoading) return (
     <div className="p-8 space-y-6">
-      <div className="h-10 w-48 bg-slate-200 animate-pulse rounded-md" />
+      <div className="h-10 w-48 bg-white/5 animate-pulse rounded-md" />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[1, 2, 3].map(i => <div key={i} className="h-32 bg-slate-100 animate-pulse rounded-2xl" />)}
+        {[1, 2, 3].map(i => <div key={i} className="h-32 bg-white/5 animate-pulse rounded-2xl" />)}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {[1, 2].map(i => <div key={i} className="h-96 bg-slate-100 animate-pulse rounded-2xl" />)}
+        {[1, 2].map(i => <div key={i} className="h-96 bg-white/5 animate-pulse rounded-2xl" />)}
       </div>
     </div>
   );
 
   const safeSubjects = subjects || [];
   
-  // 1. Completion Data
   const completionData = safeSubjects.map(s => ({
     name: s.name,
     percentage: Math.round(((s.completed_topics || 0) / (s.total_topics || 1)) * 100),
@@ -64,7 +63,6 @@ export default function AnalyticsPage() {
     completed: s.completed_topics
   })).sort((a, b) => b.percentage - a.percentage);
 
-  // 2. Stress Data
   const stressData = safeSubjects.map(s => {
     const stress = calculateStress(s);
     let label = "Low";
@@ -87,8 +85,6 @@ export default function AnalyticsPage() {
     };
   }).sort((a, b) => b.stress - a.stress);
 
-  // 3. Trend Data (Derived from last_update activity)
-  // We sort subjects by their last update to create a cumulative "completion event" timeline
   const trendData = safeSubjects
     .filter(s => s.last_update)
     .sort((a, b) => {
@@ -113,95 +109,63 @@ export default function AnalyticsPage() {
   };
 
   return (
-    <div className="p-6 md:p-10 max-w-[1600px] mx-auto flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-black font-headline tracking-tight text-slate-900">Academic Intelligence</h1>
-        <p className="text-muted-foreground text-lg font-medium">
-          Detailed metrics and trend analysis across your entire academic portfolio.
+    <div className="p-6 md:p-10 max-w-[1600px] mx-auto flex flex-col gap-10">
+      <div className="flex flex-col gap-3">
+        <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-white">Neural Analytics</h1>
+        <p className="text-muted-foreground/60 text-lg font-medium max-w-2xl">
+          High-fidelity data synthesis across your entire academic operational layer.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="border-none shadow-md bg-white overflow-hidden">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 bg-secondary/10 rounded-2xl text-secondary">
-                <CheckCircle2 className="h-6 w-6" />
-              </div>
-              <div className="space-y-0.5">
-                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Mastery Rate</p>
-                <h3 className="text-2xl font-black text-slate-900">
-                  {safeSubjects.length > 0 
-                    ? Math.round(completionData.reduce((a, b) => a + b.percentage, 0) / safeSubjects.length) 
-                    : 0}%
-                </h3>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground font-medium">Average completion across all subjects.</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-md bg-white overflow-hidden">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 bg-primary/10 rounded-2xl text-primary">
-                <TrendingUp className="h-6 w-6" />
-              </div>
-              <div className="space-y-0.5">
-                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Total Progress</p>
-                <h3 className="text-2xl font-black text-slate-900">
-                  {safeSubjects.reduce((a, b) => a + (b.completed_topics || 0), 0)} Topics
-                </h3>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground font-medium">Cumulative topics completed to date.</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-md bg-white overflow-hidden">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 bg-destructive/10 rounded-2xl text-destructive">
-                <AlertCircle className="h-6 w-6" />
-              </div>
-              <div className="space-y-0.5">
-                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">High Pressure</p>
-                <h3 className="text-2xl font-black text-slate-900">{categoryCounts.Critical} Subjects</h3>
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground font-medium">Areas requiring immediate strategic focus.</p>
-          </CardContent>
-        </Card>
+        <MetricCard 
+          label="Mastery Rate" 
+          value={safeSubjects.length > 0 ? `${Math.round(completionData.reduce((a, b) => a + b.percentage, 0) / safeSubjects.length)}%` : "0%"} 
+          icon={<CheckCircle2 />} 
+          variant="secondary" 
+        />
+        <MetricCard 
+          label="Topics Logged" 
+          value={safeSubjects.reduce((a, b) => a + (b.completed_topics || 0), 0).toString()} 
+          icon={<TrendingUp />} 
+          variant="primary" 
+        />
+        <MetricCard 
+          label="Pressure Zones" 
+          value={categoryCounts.Critical.toString()} 
+          icon={<AlertCircle />} 
+          variant="destructive" 
+        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Completion Bar Chart */}
-        <Card className="border-none shadow-xl bg-white">
-          <CardHeader>
-            <CardTitle className="text-xl font-black font-headline text-slate-900">Topic Mastery</CardTitle>
-            <CardDescription>Percentage completion per subject</CardDescription>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <Card className="p-8 border-white/5 bg-white/[0.02] backdrop-blur-3xl hover:border-white/10 transition-all group">
+          <CardHeader className="px-0 pt-0">
+            <CardTitle className="text-2xl font-black">Topic Mastery</CardTitle>
+            <CardDescription>Preparation percentage per neural node</CardDescription>
           </CardHeader>
-          <CardContent className="h-[400px]">
+          <CardContent className="px-0 h-[400px]">
             {completionData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={completionData} margin={{ top: 10, right: 30, left: 0, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
+                <BarChart data={completionData} margin={{ top: 10, right: 0, left: -20, bottom: 20 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
                   <XAxis 
                     dataKey="name" 
                     axisLine={false} 
                     tickLine={false} 
-                    fontSize={11} 
-                    fontWeight={700}
+                    fontSize={10} 
+                    fontWeight={900}
                     interval={0}
                     angle={-15}
                     textAnchor="end"
+                    tick={{ fill: 'rgba(255,255,255,0.4)' }}
                   />
-                  <YAxis axisLine={false} tickLine={false} fontSize={11} domain={[0, 100]} />
+                  <YAxis axisLine={false} tickLine={false} fontSize={10} tick={{ fill: 'rgba(255,255,255,0.4)' }} domain={[0, 100]} />
                   <Tooltip 
-                    cursor={{ fill: 'hsl(var(--muted)/0.4)' }}
-                    contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)' }}
+                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                    contentStyle={{ backgroundColor: '#02040a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px' }}
                   />
-                  <Bar dataKey="percentage" fill="hsl(var(--primary))" radius={[8, 8, 0, 0]} barSize={40} />
+                  <Bar dataKey="percentage" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} barSize={32} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -210,27 +174,26 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
 
-        {/* Progress Trend Line Chart */}
-        <Card className="border-none shadow-xl bg-white">
-          <CardHeader>
-            <CardTitle className="text-xl font-black font-headline text-slate-900">Learning Momentum</CardTitle>
-            <CardDescription>Cumulative topic completion trend</CardDescription>
+        <Card className="p-8 border-white/5 bg-white/[0.02] backdrop-blur-3xl hover:border-white/10 transition-all group">
+          <CardHeader className="px-0 pt-0">
+            <CardTitle className="text-2xl font-black">Sync Momentum</CardTitle>
+            <CardDescription>Cumulative topic resolution trajectory</CardDescription>
           </CardHeader>
-          <CardContent className="h-[400px]">
+          <CardContent className="px-0 h-[400px]">
             {trendData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trendData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                <AreaChart data={trendData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorCompleted" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
                       <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
-                  <XAxis dataKey="timestamp" axisLine={false} tickLine={false} fontSize={11} fontWeight={700} />
-                  <YAxis axisLine={false} tickLine={false} fontSize={11} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+                  <XAxis dataKey="timestamp" axisLine={false} tickLine={false} fontSize={10} fontWeight={900} tick={{ fill: 'rgba(255,255,255,0.4)' }} />
+                  <YAxis axisLine={false} tickLine={false} fontSize={10} tick={{ fill: 'rgba(255,255,255,0.4)' }} />
                   <Tooltip 
-                    contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)' }}
+                    contentStyle={{ backgroundColor: '#02040a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '16px' }}
                   />
                   <Area 
                     type="monotone" 
@@ -248,22 +211,21 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
 
-        {/* Stress Comparison Chart */}
-        <Card className="lg:col-span-2 border-none shadow-xl bg-white">
-          <CardHeader>
+        <Card className="lg:col-span-2 p-10 border-white/5 bg-white/[0.02] backdrop-blur-3xl hover:border-white/10 transition-all group">
+          <CardHeader className="px-0 pt-0">
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-xl font-black font-headline text-slate-900">Stress & Deadline Intensity</CardTitle>
-                <CardDescription>Relative workload pressure across all modules</CardDescription>
+                <CardTitle className="text-3xl font-black">Stress Intensity Pulse</CardTitle>
+                <CardDescription>Relative workload pressure across active modules</CardDescription>
               </div>
-              <Zap className="h-6 w-6 text-primary opacity-30" />
+              <Zap className="h-8 w-8 text-primary opacity-20" />
             </div>
           </CardHeader>
-          <CardContent className="h-[450px]">
+          <CardContent className="px-0 h-[450px]">
             {stressData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stressData} layout="vertical" margin={{ left: 50, right: 50, top: 10, bottom: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.3} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(255,255,255,0.05)" />
                   <XAxis type="number" hide />
                   <YAxis 
                     dataKey="name" 
@@ -272,28 +234,28 @@ export default function AnalyticsPage() {
                     tickLine={false} 
                     width={140} 
                     fontSize={11}
-                    fontWeight={800}
-                    tick={{ fill: 'hsl(var(--foreground))' }}
+                    fontWeight={900}
+                    tick={{ fill: 'white' }}
                   />
                   <Tooltip 
-                    cursor={{ fill: 'hsl(var(--muted)/0.4)' }}
+                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         const data = payload[0].payload;
                         return (
-                          <div className="bg-white p-4 border-none shadow-2xl rounded-2xl flex flex-col gap-2 min-w-[220px]">
-                            <p className="font-black text-slate-900 text-sm border-b pb-2 mb-1">{data.name}</p>
-                            <div className="flex justify-between items-center">
-                              <span className="text-[10px] font-black uppercase text-muted-foreground">Pressure Status</span>
-                              <span className="font-black" style={{ color: data.color }}>{data.label}</span>
+                          <div className="bg-[#02040a] p-4 border border-white/10 shadow-2xl rounded-2xl flex flex-col gap-2 min-w-[220px]">
+                            <p className="font-black text-white text-sm border-b border-white/5 pb-2 mb-1">{data.name}</p>
+                            <div className="flex justify-between items-center gap-4">
+                              <span className="text-[10px] font-black uppercase text-white/40 tracking-widest">Pressure Status</span>
+                              <span className="font-black text-xs px-2 py-0.5 rounded-full bg-white/5" style={{ color: data.color }}>{data.label}</span>
                             </div>
                             <div className="flex justify-between items-center">
-                              <span className="text-[10px] font-black uppercase text-muted-foreground">Score</span>
-                              <span className="font-black text-slate-900">{data.stress}</span>
+                              <span className="text-[10px] font-black uppercase text-white/40 tracking-widest">Intensity Score</span>
+                              <span className="font-black text-white">{data.stress}</span>
                             </div>
                             <div className="flex justify-between items-center">
-                              <span className="text-[10px] font-black uppercase text-muted-foreground">Deadline</span>
-                              <span className="font-bold text-slate-600">{data.daysLeft} Days</span>
+                              <span className="text-[10px] font-black uppercase text-white/40 tracking-widest">Horizon</span>
+                              <span className="font-bold text-white/60">{data.daysLeft} Days</span>
                             </div>
                           </div>
                         );
@@ -301,7 +263,7 @@ export default function AnalyticsPage() {
                       return null;
                     }}
                   />
-                  <Bar dataKey="stress" radius={[0, 10, 10, 0]} barSize={32}>
+                  <Bar dataKey="stress" radius={[0, 6, 6, 0]} barSize={28}>
                     {stressData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
@@ -318,11 +280,36 @@ export default function AnalyticsPage() {
   );
 }
 
+function MetricCard({ label, value, icon, variant }: any) {
+  const variants: any = {
+    primary: "border-primary/20 bg-primary/5 text-primary",
+    secondary: "border-cyan-500/20 bg-cyan-500/5 text-cyan-400",
+    destructive: "border-destructive/20 bg-destructive/5 text-destructive",
+  };
+
+  return (
+    <Card className={cn(
+      "p-8 border-white/5 bg-white/[0.02] backdrop-blur-3xl transition-all duration-500 hover:-translate-y-1 hover:border-white/10",
+      variants[variant]
+    )}>
+      <div className="flex items-center gap-5">
+        <div className="p-4 rounded-2xl bg-black/40 border border-white/5 text-current shadow-2xl">
+          {icon}
+        </div>
+        <div className="space-y-0.5">
+          <p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-40">{label}</p>
+          <h3 className="text-3xl font-black text-white tracking-tighter">{value}</h3>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 function EmptyState({ icon, message }: { icon: React.ReactNode, message: string }) {
   return (
-    <div className="h-full flex flex-col items-center justify-center text-center opacity-40">
-      <div className="mb-4">{icon}</div>
-      <p className="font-bold">{message}</p>
+    <div className="h-full flex flex-col items-center justify-center text-center opacity-20">
+      <div className="mb-6">{icon}</div>
+      <p className="font-black uppercase tracking-widest text-xs">{message}</p>
     </div>
   );
 }
