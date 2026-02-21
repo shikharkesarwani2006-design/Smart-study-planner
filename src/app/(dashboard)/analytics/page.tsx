@@ -309,16 +309,16 @@ function MetricCard({ label, value, icon, variant }: any) {
 
   return (
     <Card className={cn(
-      "p-8 border-white/5 bg-white/[0.01] backdrop-blur-3xl transition-all duration-700 hover:-translate-y-3 hover:border-white/10 shadow-2xl rounded-[40px] overflow-hidden",
+      "p-6 border-white/5 bg-white/[0.01] backdrop-blur-3xl transition-all duration-700 hover:-translate-y-2 hover:border-white/10 shadow-2xl rounded-[32px] overflow-hidden",
       variants[variant]
     )}>
-      <div className="flex items-center gap-6">
-        <div className="p-5 rounded-2xl bg-black/60 border border-white/5 text-current shadow-2xl group-hover:rotate-6 transition-all shrink-0">
+      <div className="flex items-center gap-4">
+        <div className="p-4 rounded-xl bg-black/60 border border-white/5 text-current shadow-xl shrink-0">
           {icon}
         </div>
-        <div className="space-y-1 min-w-0">
-          <p className="text-[10px] font-black uppercase tracking-widest opacity-30 truncate">{label}</p>
-          <h3 className="text-3xl lg:text-4xl font-black text-white tracking-tighter truncate">{value}</h3>
+        <div className="flex flex-col min-w-0">
+          <p className="text-[9px] font-black uppercase tracking-widest opacity-40 leading-none mb-2">{label}</p>
+          <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tighter leading-none">{value}</h3>
         </div>
       </div>
     </Card>
