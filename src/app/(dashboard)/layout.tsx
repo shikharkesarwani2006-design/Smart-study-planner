@@ -42,14 +42,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { icon: LayoutDashboard, label: "Command Center", href: "/dashboard" },
-  { icon: PlusCircle, label: "Init Module", href: "/subjects/add" },
-  { icon: Target, label: "Mastery Index", href: "/progress" },
-  { icon: CheckCircle2, label: "Log Progress", href: "/update-progress" },
-  { icon: Calendar, label: "Mission Agenda", href: "/daily-plan" },
-  { icon: Zap, label: "Stress Pulse", href: "/stress-meter" },
-  { icon: BarChart2, label: "Intelligence", href: "/analytics" },
-  { icon: FileText, label: "Strategic Review", href: "/reflection" },
+  { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
+  { icon: PlusCircle, label: "Add Subject", href: "/subjects/add" },
+  { icon: Target, label: "Progress", href: "/progress" },
+  { icon: CheckCircle2, label: "Update Progress", href: "/update-progress" },
+  { icon: Calendar, label: "Daily Tasks", href: "/daily-plan" },
+  { icon: Zap, label: "Stress Level", href: "/stress-meter" },
+  { icon: BarChart2, label: "Analytics", href: "/analytics" },
+  { icon: FileText, label: "Weekly Reflection", href: "/reflection" },
   { icon: MessageSquare, label: "AI Assistant", href: "/ai-assistant" },
 ];
 
@@ -111,11 +111,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </Link>
           </SidebarHeader>
 
-          <SidebarContent className="px-6 py-4 flex flex-col">
+          <SidebarContent className="px-6 py-10 flex flex-col">
             <SidebarGroup className="flex-1">
-              <SidebarGroupLabel className="px-2 mb-6 text-[9px] font-black uppercase tracking-[0.6em] text-primary/60">Mainframe Ops</SidebarGroupLabel>
+              <SidebarGroupLabel className="px-2 mb-8 text-[9px] font-black uppercase tracking-[0.6em] text-primary/60">Main Menu</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu className="gap-3">
+                <SidebarMenu className="gap-4">
                   {navItems.map((item) => (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton 
@@ -145,12 +145,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarGroupContent>
             </SidebarGroup>
 
-            <SidebarGroup className="mt-auto pt-8 border-t border-white/5">
+            <SidebarGroup className="mt-auto pt-8">
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton 
                     onClick={handleLogout} 
-                    className="h-12 rounded-2xl text-destructive/60 hover:bg-destructive/10 hover:text-destructive font-black text-[9px] uppercase tracking-[0.3em] transition-all duration-300 group/logout"
+                    className="h-12 rounded-2xl text-destructive/60 hover:bg-destructive/10 hover:text-destructive font-black text-[9px] uppercase tracking-[0.3em] transition-all duration-300 group/logout mt-8"
                   >
                     <LogOut className="h-4 w-4 mr-3 transition-transform group-hover/logout:-translate-x-1" />
                     Logout
@@ -158,10 +158,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </SidebarMenuItem>
               </SidebarMenu>
               
-              <div className="mt-6 flex items-center justify-between opacity-20">
+              <div className="mt-6 flex items-center justify-between opacity-10">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-3 w-3" />
-                  <span className="text-[7px] font-black uppercase tracking-[0.4em]">Secure Deployment</span>
+                  <span className="text-[7px] font-black uppercase tracking-[0.4em]">Secure Context</span>
                 </div>
               </div>
             </SidebarGroup>
@@ -175,7 +175,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="flex items-center gap-8">
               <SidebarTrigger className="hover:bg-white/5 text-muted-foreground hover:text-primary rounded-xl h-10 w-10 transition-all duration-300" />
               <div className="flex flex-col">
-                <div className="text-[9px] font-black text-primary/40 uppercase tracking-[0.4em] mb-1 font-body leading-none">Mainframe</div>
+                <div className="text-[9px] font-black text-primary/40 uppercase tracking-[0.4em] mb-1 font-body leading-none">System</div>
                 <div className="text-xs font-black text-white tracking-tight uppercase tracking-widest">
                   {navItems.find(item => item.href === pathname)?.label || "Workspace"}
                 </div>
