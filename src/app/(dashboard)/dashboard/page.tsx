@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -133,31 +132,33 @@ export default function DashboardPage() {
           <div className="space-y-12 max-w-5xl">
             <div className="flex items-center gap-6 animate-in slide-in-from-left-8 duration-1000">
               <Badge variant="outline" className="px-6 py-2 border-primary/20 bg-primary/5 text-primary text-[10px] uppercase font-black tracking-[0.6em] rounded-full">
-                Operational Intelligence
+                Overview
               </Badge>
               <div className="h-px w-24 bg-gradient-to-r from-primary/40 to-transparent" />
             </div>
             
             <div className="space-y-8">
               <h1 className="text-6xl md:text-7xl font-headline tracking-tighter text-white animate-in slide-in-from-bottom-12 duration-1000">
-                Command <br />
-                <span className="text-primary italic opacity-90">Workspace.</span>
+                Study <br />
+                <span className="text-primary italic opacity-90">Dashboard.</span>
               </h1>
               <p className="max-w-3xl text-muted-foreground/60 text-xl md:text-3xl font-medium animate-in fade-in duration-1000 leading-relaxed">
-                Your neural links are synchronized. Academic operations are currently running at <span className="text-white font-bold">Peak Efficiency</span>.
+                Your study plan is active. You are currently working at <span className="text-white font-bold">Peak Efficiency</span>.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-10 pt-8 animate-in zoom-in-95 duration-1000">
-              <Button size="lg" className="rounded-full h-14 px-10 text-lg font-black group shadow-[0_30px_60px_-15px_rgba(14,165,233,0.4)] transition-all hover:scale-105 active:scale-95">
-                Execute Session
-                <ChevronRight className="ml-4 h-6 w-6 group-hover:translate-x-2 transition-transform" />
+              <Button size="lg" className="rounded-full h-14 px-10 text-lg font-black group shadow-[0_30px_60px_-15px_rgba(14,165,233,0.4)] transition-all hover:scale-105 active:scale-95" asChild>
+                <Link href="/update-progress">
+                  Update Progress
+                  <ChevronRight className="ml-4 h-6 w-6 group-hover:translate-x-2 transition-transform" />
+                </Link>
               </Button>
               {stats && (
                 <div className="flex items-center gap-8 px-10 h-14 rounded-full glass-morphism border-white/5 bg-white/[0.01]">
                   <div className="flex flex-col items-end">
-                    <span className="text-[10px] font-black uppercase text-white/20 tracking-[0.5em]">Active String</span>
-                    <span className="text-2xl font-black text-white">{stats.streak}d Streak</span>
+                    <span className="text-[10px] font-black uppercase text-white/20 tracking-widest">Streak</span>
+                    <span className="text-2xl font-black text-white">{stats.streak} Days</span>
                   </div>
                   <div className="p-2.5 bg-orange-500/10 rounded-2xl text-orange-500 animate-float">
                     <Flame className="h-6 w-6 fill-orange-500/20 shadow-[0_0_20px_rgba(249,115,22,0.4)]" />
@@ -177,17 +178,17 @@ export default function DashboardPage() {
                       <Cpu className="h-10 w-10" />
                     </div>
                     <div className="flex flex-col items-end">
-                      <span className="text-[10px] font-black uppercase text-primary/40 tracking-[0.4em] mb-1">Authorization</span>
-                      <Badge variant="outline" className="px-6 py-2 border-primary/20 bg-primary/5 text-primary uppercase font-black tracking-[0.3em] text-[10px] rounded-full">Level {stats.level}</Badge>
+                      <span className="text-[10px] font-black uppercase text-primary/40 tracking-widest mb-1">Status</span>
+                      <Badge variant="outline" className="px-6 py-2 border-primary/20 bg-primary/5 text-primary uppercase font-black tracking-widest text-[10px] rounded-full">Level {stats.level}</Badge>
                     </div>
                   </div>
                   <div className="space-y-8">
                     <div className="flex justify-between items-end px-2">
                       <div className="space-y-2">
-                        <span className="text-[11px] font-black uppercase text-white/20 tracking-[0.5em]">Mastery Progress</span>
-                        <h3 className="text-5xl font-black text-white tabular-nums tracking-tighter">Rank {stats.level}</h3>
+                        <span className="text-[11px] font-black uppercase text-white/20 tracking-widest">Experience</span>
+                        <h3 className="text-5xl font-black text-white tabular-nums tracking-tighter">Level {stats.level}</h3>
                       </div>
-                      <span className="text-[14px] font-black text-primary uppercase tracking-[0.3em]">{Math.round(stats.xp || 0)}/100 XP</span>
+                      <span className="text-[14px] font-black text-primary uppercase tracking-widest">{Math.round(stats.xp || 0)}/100 XP</span>
                     </div>
                     <Progress value={stats.xp || 0} className="h-6 bg-white/5 border-none p-1" indicatorClassName="bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full shadow-[0_0_30px_rgba(14,165,233,0.5)]" />
                   </div>
@@ -199,12 +200,12 @@ export default function DashboardPage() {
       </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-        <CommandStatCard title="Overall Mastery" value={`${overallProgress.toFixed(1)}%`} desc="Total curriculum resolved." icon={<Orbit />} variant="primary" />
-        <CommandStatCard title="Critical Node" value={weakestSubject?.name || "Active"} desc="Highest priority gap identified." icon={<Target />} variant="destructive" />
-        <CommandStatCard title="Stress Load" value={highestStressSubject ? calculateStress(highestStressSubject).toFixed(1) : "0.0"} desc="Current deterministic pressure." icon={<Zap />} variant="warning" />
-        <CommandStatCard title="Exam Horizon" value={closestExamSubject ? `${calculateDaysLeft(closestExamSubject.exam_date)}d` : "None"} desc="Next critical deadline proximity." icon={<Calendar />} variant="secondary" />
-        <CommandStatCard title="Active Segments" value={safeSubjects.length.toString()} desc="Operational academic nodes." icon={<ClipboardList />} variant="default" />
-        <CommandStatCard title="Pending Logic" value={totalRemainingTopics.toString()} desc="Total unresolved topic nodes." icon={<Layers />} variant="default" />
+        <CommandStatCard title="Overall Mastery" value={`${overallProgress.toFixed(1)}%`} desc="Total curriculum completed." icon={<Orbit />} variant="primary" />
+        <CommandStatCard title="Weakest Subject" value={weakestSubject?.name || "None"} desc="Needs immediate attention." icon={<Target />} variant="destructive" />
+        <CommandStatCard title="Stress Level" value={highestStressSubject ? calculateStress(highestStressSubject).toFixed(1) : "0.0"} desc="Based on workload and time." icon={<Zap />} variant="warning" />
+        <CommandStatCard title="Next Exam" value={closestExamSubject ? `${calculateDaysLeft(closestExamSubject.exam_date)}d` : "None"} desc="Days until nearest deadline." icon={<Calendar />} variant="secondary" />
+        <CommandStatCard title="Active Subjects" value={safeSubjects.length.toString()} desc="Subjects being tracked." icon={<ClipboardList />} variant="default" />
+        <CommandStatCard title="Pending Topics" value={totalRemainingTopics.toString()} desc="Topics left to study." icon={<Layers />} variant="default" />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-16">
@@ -216,16 +217,16 @@ export default function DashboardPage() {
             <div className="space-y-4">
               <div className="flex items-center gap-6">
                 <div className="h-3 w-3 rounded-full bg-primary animate-pulse shadow-[0_0_15px_rgba(14,165,233,0.8)]" />
-                <h2 className="text-6xl font-black tracking-tighter text-white">Neural Sub-Systems</h2>
+                <h2 className="text-6xl font-black tracking-tighter text-white">Quick Actions</h2>
               </div>
-              <p className="text-2xl font-medium text-muted-foreground/50 max-w-2xl">Initialize specialized operational layers to optimize preparation velocity and minimize latency.</p>
+              <p className="text-2xl font-medium text-muted-foreground/50 max-w-2xl">Use these shortcuts to manage your studies and track your progress.</p>
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-12">
-              <OperationButton href="/update-progress" icon={<Star />} label="Log Milestones" color="primary" />
-              <OperationButton href="/daily-plan" icon={<Calendar />} label="Mission Agenda" color="cyan" />
-              <OperationButton href="/stress-meter" icon={<Zap />} label="Neural Pressure" color="orange" />
-              <OperationButton href="/analytics" icon={<TrendingUp />} label="Data Intelligence" color="destructive" />
+              <OperationButton href="/update-progress" icon={<Star />} label="Update Progress" color="primary" />
+              <OperationButton href="/daily-plan" icon={<Calendar />} label="Daily Tasks" color="cyan" />
+              <OperationButton href="/stress-meter" icon={<Zap />} label="Stress Analysis" color="orange" />
+              <OperationButton href="/analytics" icon={<TrendingUp />} label="Analytics" color="destructive" />
             </div>
           </div>
         </Card>
@@ -234,19 +235,19 @@ export default function DashboardPage() {
           <div className="space-y-16 flex flex-col h-full">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-4xl font-black tracking-tighter text-white">Node Registry</h3>
+                <h3 className="text-4xl font-black tracking-tighter text-white">Subject List</h3>
                 <Orbit className="h-12 w-12 text-primary/20 animate-spin-slow" />
               </div>
-              <p className="text-lg font-medium text-muted-foreground/40 uppercase tracking-[0.2em] text-[11px]">Real-time telemetry feed</p>
+              <p className="text-lg font-medium text-muted-foreground/40 uppercase tracking-widest text-[11px]">Real-time progress feed</p>
             </div>
             
             <div className="space-y-16 flex-1">
               {safeSubjects.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center space-y-12 opacity-20">
                   <BookOpen className="h-24 w-24" />
-                  <p className="font-black uppercase tracking-[0.6em] text-[10px]">No Strings Detected</p>
+                  <p className="font-black uppercase tracking-widest text-[10px]">No subjects found</p>
                   <Button asChild variant="outline" className="h-20 px-12 border-dashed rounded-full border-white/10 hover:bg-white/5">
-                    <Link href="/subjects/add">Initialize Module</Link>
+                    <Link href="/subjects/add">Add a Subject</Link>
                   </Button>
                 </div>
               ) : (
@@ -265,9 +266,9 @@ export default function DashboardPage() {
               )}
             </div>
             
-            <Button asChild variant="ghost" className="w-full h-20 rounded-full text-[11px] font-black uppercase tracking-[0.6em] group hover:bg-white/5 border border-white/5 mt-12">
+            <Button asChild variant="ghost" className="w-full h-20 rounded-full text-[11px] font-black uppercase tracking-widest group hover:bg-white/5 border border-white/5 mt-12">
               <Link href="/progress" className="flex items-center justify-center">
-                Access All Nodes <ChevronRight className="ml-4 h-6 w-6 group-hover:translate-x-2 transition-transform" />
+                View All Subjects <ChevronRight className="ml-4 h-6 w-6 group-hover:translate-x-2 transition-transform" />
               </Link>
             </Button>
           </div>
@@ -296,7 +297,7 @@ function CommandStatCard({ title, value, desc, icon, variant }: any) {
       </div>
       <div className="relative z-10 flex flex-col h-full justify-between gap-16">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-black uppercase tracking-[0.6em] opacity-40">{title}</span>
+          <span className="text-[11px] font-black uppercase tracking-widest opacity-40">{title}</span>
           <div className="p-5 rounded-3xl bg-black/60 border border-white/5 shadow-2xl transition-all group-hover:scale-110 group-hover:rotate-6">
             {icon}
           </div>
@@ -305,7 +306,7 @@ function CommandStatCard({ title, value, desc, icon, variant }: any) {
           <div className="text-6xl font-black tracking-tighter text-white group-hover:text-primary transition-colors truncate">
             {value}
           </div>
-          <p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-20 group-hover:opacity-60 transition-opacity leading-relaxed max-w-[90%]">
+          <p className="text-[10px] font-black uppercase tracking-widest opacity-20 group-hover:opacity-60 transition-opacity leading-relaxed max-w-[90%]">
             {desc}
           </p>
         </div>
@@ -336,7 +337,7 @@ function OperationButton({ href, icon, label, color }: any) {
           {icon}
         </div>
         <div className="flex items-center gap-4">
-          <span className="font-black text-[13px] uppercase tracking-[0.6em] text-white/30 group-hover:text-white transition-colors">{label}</span>
+          <span className="font-black text-[13px] uppercase tracking-widest text-white/30 group-hover:text-white transition-colors">{label}</span>
           <ArrowUpRight className="h-5 w-5 opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all duration-500" />
         </div>
       </Link>

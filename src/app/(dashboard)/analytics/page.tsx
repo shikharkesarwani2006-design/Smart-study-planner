@@ -72,10 +72,10 @@ export default function AnalyticsPage() {
     let color = "hsl(var(--secondary))"; 
     
     if (stress >= 10) {
-      label = "Critical";
+      label = "High";
       color = "hsl(var(--destructive))";
     } else if (stress >= 4) {
-      label = "Moderate";
+      label = "Medium";
       color = "hsl(var(--primary))";
     }
 
@@ -107,22 +107,22 @@ export default function AnalyticsPage() {
 
   const categoryCounts = {
     Low: stressData.filter(d => d.label === "Low").length,
-    Moderate: stressData.filter(d => d.label === "Moderate").length,
-    Critical: stressData.filter(d => d.label === "Critical").length,
+    Moderate: stressData.filter(d => d.label === "Medium").length,
+    High: stressData.filter(d => d.label === "High").length,
   };
 
   return (
     <div className="max-w-[1600px] mx-auto flex flex-col gap-24 py-16 px-8 pb-40">
       <div className="flex flex-col gap-8">
         <div className="flex items-center gap-6">
-          <Badge variant="outline" className="px-6 py-2 text-[10px] uppercase tracking-[0.8em] font-black border-primary/20 bg-primary/5 text-primary rounded-full">
-            Neural Synthesis
+          <Badge variant="outline" className="px-6 py-2 text-[10px] uppercase tracking-widest font-black border-primary/20 bg-primary/5 text-primary rounded-full">
+            Data Analytics
           </Badge>
           <div className="h-px w-32 bg-gradient-to-r from-primary/20 to-transparent" />
         </div>
-        <h1 className="text-7xl md:text-[8rem] font-headline tracking-tighter text-white">Advanced <br /><span className="text-primary italic">Intelligence.</span></h1>
+        <h1 className="text-7xl md:text-[8rem] font-headline tracking-tighter text-white">Study <br /><span className="text-primary italic">Insights.</span></h1>
         <p className="text-muted-foreground/40 text-2xl font-medium max-w-4xl leading-relaxed">
-          High-fidelity data visualization synthesized across all operational academic nodes and structural resolution trajectories.
+          Analyze your study patterns and progress across all subjects to optimize your preparation.
         </p>
       </div>
 
@@ -134,14 +134,14 @@ export default function AnalyticsPage() {
           variant="secondary" 
         />
         <MetricCard 
-          label="Nodes Logged" 
+          label="Topics Completed" 
           value={safeSubjects.reduce((a, b) => a + (b.completed_topics || 0), 0).toString()} 
           icon={<TrendingUp />} 
           variant="primary" 
         />
         <MetricCard 
-          label="Pressure Zones" 
-          value={categoryCounts.Critical.toString()} 
+          label="High Stress Areas" 
+          value={categoryCounts.High.toString()} 
           icon={<AlertCircle />} 
           variant="destructive" 
         />
@@ -152,9 +152,9 @@ export default function AnalyticsPage() {
           <CardHeader className="px-0 pt-0 mb-12">
             <div className="flex items-center gap-6 mb-4">
               <Cpu className="h-8 w-8 text-primary/30" />
-              <CardTitle className="text-4xl font-black tracking-tighter">Module Resolution</CardTitle>
+              <CardTitle className="text-4xl font-black tracking-tighter">Subject Mastery</CardTitle>
             </div>
-            <CardDescription className="text-xl font-medium text-muted-foreground/40">Resolution percentage per registered academic node.</CardDescription>
+            <CardDescription className="text-xl font-medium text-muted-foreground/40">Completion percentage for each subject.</CardDescription>
           </CardHeader>
           <CardContent className="px-0 h-[500px]">
             {completionData.length > 0 ? (
@@ -181,7 +181,7 @@ export default function AnalyticsPage() {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <EmptyState icon={<BarChart3 className="h-24 w-24" />} message="No resolution data detected" />
+              <EmptyState icon={<BarChart3 className="h-24 w-24" />} message="No data available" />
             )}
           </CardContent>
         </Card>
@@ -190,9 +190,9 @@ export default function AnalyticsPage() {
           <CardHeader className="px-0 pt-0 mb-12">
             <div className="flex items-center gap-6 mb-4">
               <Activity className="h-8 w-8 text-emerald-400/30" />
-              <CardTitle className="text-4xl font-black tracking-tighter">Operational Velocity</CardTitle>
+              <CardTitle className="text-4xl font-black tracking-tighter">Study Progress</CardTitle>
             </div>
-            <CardDescription className="text-xl font-medium text-muted-foreground/40">Cumulative resolution trajectory of curriculum data strings.</CardDescription>
+            <CardDescription className="text-xl font-medium text-muted-foreground/40">Total topics completed over time.</CardDescription>
           </CardHeader>
           <CardContent className="px-0 h-[500px]">
             {trendData.length > 0 ? (
@@ -221,7 +221,7 @@ export default function AnalyticsPage() {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <EmptyState icon={<Activity className="h-24 w-24" />} message="No velocity trends identified" />
+              <EmptyState icon={<Activity className="h-24 w-24" />} message="No progress trends found" />
             )}
           </CardContent>
         </Card>
@@ -232,9 +232,9 @@ export default function AnalyticsPage() {
               <div className="space-y-6">
                 <div className="flex items-center gap-6">
                   <Zap className="h-8 w-8 text-orange-400/40" />
-                  <CardTitle className="text-5xl font-black tracking-tighter text-white">Structural Pressure Analysis</CardTitle>
+                  <CardTitle className="text-5xl font-black tracking-tighter text-white">Workload Analysis</CardTitle>
                 </div>
-                <CardDescription className="text-2xl font-medium text-muted-foreground/40 max-w-2xl">Workload intensity distribution across active curriculum modules.</CardDescription>
+                <CardDescription className="text-2xl font-medium text-muted-foreground/40 max-w-2xl">Stress levels across different subjects based on upcoming exams.</CardDescription>
               </div>
               <Orbit className="h-20 w-20 text-primary opacity-10 animate-spin-slow" />
             </div>
@@ -265,16 +265,16 @@ export default function AnalyticsPage() {
                             <p className="font-black text-white text-2xl border-b border-white/5 pb-6 tracking-tighter">{data.name}</p>
                             <div className="space-y-6">
                               <div className="flex justify-between items-center gap-12">
-                                <span className="text-[12px] font-black uppercase text-white/20 tracking-[0.5em]">Intensity Level</span>
+                                <span className="text-[12px] font-black uppercase text-white/20 tracking-widest">Priority</span>
                                 <Badge variant="outline" className="font-black text-[10px] px-4 py-2 rounded-full border-white/5 bg-white/5 uppercase tracking-widest" style={{ color: data.color }}>{data.label}</Badge>
                               </div>
                               <div className="flex justify-between items-center">
-                                <span className="text-[12px] font-black uppercase text-white/20 tracking-[0.5em]">Stress Index</span>
+                                <span className="text-[12px] font-black uppercase text-white/20 tracking-widest">Stress Level</span>
                                 <span className="font-black text-white text-3xl tabular-nums">{data.stress}</span>
                               </div>
                               <div className="flex justify-between items-center">
-                                <span className="text-[12px] font-black uppercase text-white/20 tracking-[0.5em]">Time Window</span>
-                                <span className="font-bold text-white/60 text-xl">{data.daysLeft} Cycles</span>
+                                <span className="text-[12px] font-black uppercase text-white/20 tracking-widest">Time Remaining</span>
+                                <span className="font-bold text-white/60 text-xl">{data.daysLeft} Days</span>
                               </div>
                             </div>
                           </div>
@@ -291,7 +291,7 @@ export default function AnalyticsPage() {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <EmptyState icon={<Calendar className="h-24 w-24" />} message="Initialize modules for structural assessment" />
+              <EmptyState icon={<Calendar className="h-24 w-24" />} message="No subjects to analyze" />
             )}
           </CardContent>
         </Card>
@@ -317,7 +317,7 @@ function MetricCard({ label, value, icon, variant }: any) {
           {icon}
         </div>
         <div className="space-y-2">
-          <p className="text-[12px] font-black uppercase tracking-[0.6em] opacity-30">{label}</p>
+          <p className="text-[12px] font-black uppercase tracking-widest opacity-30">{label}</p>
           <h3 className="text-5xl font-black text-white tracking-tighter">{value}</h3>
         </div>
       </div>
@@ -329,7 +329,7 @@ function EmptyState({ icon, message }: { icon: React.ReactNode, message: string 
   return (
     <div className="h-full flex flex-col items-center justify-center text-center opacity-10 space-y-12">
       <div className="animate-float">{icon}</div>
-      <p className="font-black uppercase tracking-[0.8em] text-[12px]">{message}</p>
+      <p className="font-black uppercase tracking-widest text-[12px]">{message}</p>
     </div>
   );
 }

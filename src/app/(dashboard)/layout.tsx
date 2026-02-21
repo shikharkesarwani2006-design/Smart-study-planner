@@ -44,8 +44,8 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
   { icon: PlusCircle, label: "Add Subject", href: "/subjects/add" },
-  { icon: Target, label: "Progress", href: "/progress" },
   { icon: CheckCircle2, label: "Update Progress", href: "/update-progress" },
+  { icon: Target, label: "View Progress", href: "/progress" },
   { icon: Calendar, label: "Daily Tasks", href: "/daily-plan" },
   { icon: Zap, label: "Stress Level", href: "/stress-meter" },
   { icon: BarChart2, label: "Analytics", href: "/analytics" },
@@ -74,7 +74,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
         <div className="mt-16 flex items-center gap-4 text-primary/40 font-black tracking-[0.8em] uppercase text-[10px]">
           <Loader2 className="h-5 w-5 animate-spin" />
-          Syncing Neural Context
+          Loading Workspace
         </div>
       </div>
     );
@@ -100,20 +100,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </div>
                 <div className="flex flex-col">
                   <span className="text-2xl font-black text-white font-headline tracking-tighter leading-none">ExamSmart</span>
-                  <span className="text-[8px] font-black text-primary/60 uppercase tracking-[0.6em] mt-1.5 font-body">v2.5.0</span>
+                  <span className="text-[8px] font-black text-primary/60 uppercase tracking-[0.6em] mt-1.5 font-body">Planner</span>
                 </div>
               </div>
               
               <div className="glass-morphism rounded-2xl p-4 flex items-center gap-3 bg-white/[0.02]">
                 <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_rgba(16,185,129,1)]" />
-                <span className="text-[9px] font-black text-white/40 uppercase tracking-[0.4em]">Ready</span>
+                <span className="text-[9px] font-black text-white/40 uppercase tracking-[0.4em]">Online</span>
               </div>
             </Link>
           </SidebarHeader>
 
           <SidebarContent className="px-6 py-10 flex flex-col">
             <SidebarGroup className="flex-1">
-              <SidebarGroupLabel className="px-2 mb-8 text-[9px] font-black uppercase tracking-[0.6em] text-primary/60">Main Menu</SidebarGroupLabel>
+              <SidebarGroupLabel className="px-2 mb-8 text-[9px] font-black uppercase tracking-[0.6em] text-primary/60">Navigation</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu className="gap-4">
                   {navItems.map((item) => (
@@ -161,7 +161,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <div className="mt-6 flex items-center justify-between opacity-10">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-3 w-3" />
-                  <span className="text-[7px] font-black uppercase tracking-[0.4em]">Secure Context</span>
+                  <span className="text-[7px] font-black uppercase tracking-[0.4em]">Secure Session</span>
                 </div>
               </div>
             </SidebarGroup>
@@ -175,7 +175,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="flex items-center gap-8">
               <SidebarTrigger className="hover:bg-white/5 text-muted-foreground hover:text-primary rounded-xl h-10 w-10 transition-all duration-300" />
               <div className="flex flex-col">
-                <div className="text-[9px] font-black text-primary/40 uppercase tracking-[0.4em] mb-1 font-body leading-none">System</div>
+                <div className="text-[9px] font-black text-primary/40 uppercase tracking-[0.4em] mb-1 font-body leading-none">Planner</div>
                 <div className="text-xs font-black text-white tracking-tight uppercase tracking-widest">
                   {navItems.find(item => item.href === pathname)?.label || "Workspace"}
                 </div>
@@ -185,7 +185,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="ml-auto flex items-center gap-8">
               <div className="hidden xl:flex items-center gap-3 px-4 py-2 rounded-full glass-morphism border-white/5 bg-white/[0.01]">
                 <Activity className="h-3.5 w-3.5 text-emerald-500 animate-pulse" />
-                <span className="text-[9px] font-black text-white/20 uppercase tracking-[0.4em]">100% Sync</span>
+                <span className="text-[9px] font-black text-white/20 uppercase tracking-[0.4em]">Synced</span>
               </div>
               
               <ThemeToggle />
@@ -194,7 +194,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               
               <div className="flex items-center gap-4">
                 <div className="flex flex-col items-end">
-                  <span className="text-[8px] font-black text-primary uppercase tracking-widest mb-1 leading-none">Authorized</span>
+                  <span className="text-[8px] font-black text-primary uppercase tracking-widest mb-1 leading-none">Account</span>
                   <span className="text-xs font-black text-white tracking-tighter">
                     {user.email?.split('@')[0]}
                   </span>

@@ -31,8 +31,8 @@ export default function UpdateProgressPage() {
     if (isNaN(val) || val < 0 || val > totalTopics) {
       toast({
         variant: "destructive",
-        title: "Input Fault",
-        description: `Operational value must be between 0 and ${totalTopics}.`,
+        title: "Invalid Input",
+        description: `Please enter a value between 0 and ${totalTopics}.`,
       });
       return;
     }
@@ -70,8 +70,8 @@ export default function UpdateProgressPage() {
           });
 
           toast({
-            title: "Milestone Synced",
-            description: `Intelligence nodes updated. +${gainedXP} XP earned.`,
+            title: "Progress Saved",
+            description: `Topics updated successfully. +${gainedXP} XP earned.`,
           });
         }
       } catch (error) {
@@ -79,8 +79,8 @@ export default function UpdateProgressPage() {
       }
     } else {
       toast({
-        title: "Matrix Adjusted",
-        description: "Subject progress data successfully re-calibrated.",
+        title: "Progress Updated",
+        description: "Your completion status has been adjusted.",
       });
     }
     
@@ -103,20 +103,20 @@ export default function UpdateProgressPage() {
   return (
     <div className="p-6 md:p-10 max-w-4xl mx-auto flex flex-col gap-12">
       <div className="space-y-3">
-        <Badge variant="outline" className="px-4 py-1 text-[10px] uppercase tracking-[0.4em] font-black border-primary/20 bg-primary/5 text-primary rounded-full">
-          Mission Log Terminal
+        <Badge variant="outline" className="px-4 py-1 text-[10px] uppercase tracking-widest font-black border-primary/20 bg-primary/5 text-primary rounded-full">
+          Progress Log
         </Badge>
-        <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-white">Log Academic Milestones</h1>
+        <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-white">Update Your Progress</h1>
         <p className="text-muted-foreground/60 text-lg font-medium max-w-2xl">
-          Awarding 10 XP per neural node resolved. Progress toward rank elevation.
+          Earn 10 XP for every topic completed. Level up as you master your subjects.
         </p>
       </div>
 
       {subjects && subjects.length > 0 ? (
         <div className="space-y-6">
-          <div className="flex items-center gap-3 px-2 text-[10px] font-black uppercase text-primary tracking-[0.4em] opacity-40">
+          <div className="flex items-center gap-3 px-2 text-[10px] font-black uppercase text-primary tracking-widest opacity-40">
             <Zap className="h-4 w-4" />
-            Operational Progress Strings
+            Active Subjects
           </div>
           <div className="grid gap-6">
             {subjects.map((subject) => (
@@ -132,13 +132,13 @@ export default function UpdateProgressPage() {
       ) : (
         <Card className="p-20 flex flex-col items-center justify-center text-center border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[40px] border-dashed">
           <BookOpen className="h-20 w-20 text-white/5 mb-8" />
-          <h3 className="text-2xl font-black text-white mb-3">Nodes Not Identified</h3>
+          <h3 className="text-2xl font-black text-white mb-3">No Subjects Tracked</h3>
           <p className="text-muted-foreground/60 max-w-sm mb-10 font-medium leading-relaxed">
-            Your preparation matrix is currently inactive. Initialize subjects to begin tracking operations.
+            You haven't added any subjects yet. Add your first subject to start tracking your progress.
           </p>
           <Button asChild size="lg" className="rounded-2xl h-14 px-8 shadow-2xl group">
             <a href="/subjects/add">
-              Initialize Node
+              Add a Subject
               <ChevronRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-all" />
             </a>
           </Button>
@@ -166,14 +166,14 @@ function SubjectUpdateCard({ subject, onUpdate, isUpdating }: {
           <h3 className="text-2xl font-black text-white tracking-tighter group-hover:text-primary transition-colors">{subject.name}</h3>
           <div className="flex items-center gap-5">
             <Badge variant="secondary" className="bg-white/5 text-[9px] font-black uppercase tracking-widest px-3 py-1 border-none rounded-lg">
-              SYNC STATUS: {subject.completed_topics} / {subject.total_topics}
+              COMPLETED: {subject.completed_topics} / {subject.total_topics}
             </Badge>
           </div>
         </div>
 
         <div className="flex items-center gap-5">
           <div className="w-32 relative group/input">
-            <Label htmlFor={`input-${subject.id}`} className="sr-only">Resolved Nodes</Label>
+            <Label htmlFor={`input-${subject.id}`} className="sr-only">Completed Topics</Label>
             <Input
               id={`input-${subject.id}`}
               type="number"
@@ -183,7 +183,7 @@ function SubjectUpdateCard({ subject, onUpdate, isUpdating }: {
               onChange={(e) => setInputValue(e.target.value)}
               className="font-black text-center h-14 rounded-2xl bg-black/40 border-white/5 text-xl text-white group-hover/input:border-primary/40 transition-all focus:ring-primary shadow-2xl"
             />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[8px] font-black text-white/20 uppercase tracking-widest pointer-events-none">Nodes</span>
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[8px] font-black text-white/20 uppercase tracking-widest pointer-events-none">Topics</span>
           </div>
           <Button 
             onClick={() => onUpdate(subject.id, subject.total_topics, inputValue, subject.completed_topics || 0)}
@@ -196,7 +196,7 @@ function SubjectUpdateCard({ subject, onUpdate, isUpdating }: {
             ) : (
               <>
                 <Star className="h-4 w-4 mr-2" />
-                Commit XP
+                Update
               </>
             )}
           </Button>

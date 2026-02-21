@@ -76,17 +76,17 @@ export default function ProgressPage() {
           });
 
           toast({ 
-            title: `Sync Complete`,
-            description: `Intelligence nodes updated. +${gainedXP} XP earned.` 
+            title: `Progress Saved`,
+            description: `Subject completion updated. +${gainedXP} XP earned.` 
           });
         }
       } else {
-        toast({ title: "Memory matrix adjusted." });
+        toast({ title: "Progress updated." });
       }
 
       setEditingId(null);
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Sync Fault", description: error.message });
+      toast({ variant: "destructive", title: "Error", description: error.message });
     }
   };
 
@@ -97,7 +97,7 @@ export default function ProgressPage() {
   };
 
   const getDifficultyBadge = (diff: number) => {
-    const labels = ["T1: Routine", "T2: Standard", "T3: Elevated", "T4: Intensive", "T5: Critical"];
+    const labels = ["Very Easy", "Easy", "Moderate", "Hard", "Very Hard"];
     const colors = [
       "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
       "text-blue-400 bg-blue-500/10 border-blue-500/20",
@@ -126,12 +126,12 @@ export default function ProgressPage() {
   return (
     <div className="p-6 md:p-10 max-w-6xl mx-auto flex flex-col gap-12">
       <div className="space-y-3">
-        <Badge variant="outline" className="px-4 py-1 text-[10px] uppercase tracking-[0.4em] font-black border-primary/20 bg-primary/5 text-primary rounded-full">
-          Telemetry Dashboard
+        <Badge variant="outline" className="px-4 py-1 text-[10px] uppercase tracking-widest font-black border-primary/20 bg-primary/5 text-primary rounded-full">
+          Mastery Overview
         </Badge>
-        <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-white">Subject Mastery Index</h1>
+        <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-white">Subject Progress</h1>
         <p className="text-muted-foreground/60 text-lg font-medium max-w-2xl">
-          Visualizing neural preparation velocity across all operational academic strings.
+          Track your progress and completion rates for each subject.
         </p>
       </div>
 
@@ -139,13 +139,13 @@ export default function ProgressPage() {
         {safeSubjects.length === 0 ? (
           <Card className="p-24 flex flex-col items-center justify-center text-center border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[48px] border-dashed">
             <Orbit className="h-24 w-24 text-white/5 mb-8 animate-spin-slow" />
-            <h3 className="text-3xl font-black text-white mb-3">No Active Modules</h3>
+            <h3 className="text-3xl font-black text-white mb-3">No Subjects Tracked</h3>
             <p className="text-muted-foreground/60 max-w-sm mb-10 font-medium leading-relaxed">
-              Your academic tracking matrix is empty. Initialize your first module to begin monitoring.
+              You haven't added any subjects yet. Add your first subject to start tracking your progress.
             </p>
             <Button asChild size="lg" className="rounded-2xl h-16 px-10 shadow-2xl group">
               <a href="/subjects/add">
-                Initialize Node
+                Add Subject
                 <Cpu className="ml-2 h-5 w-5 group-hover:rotate-12 transition-all" />
               </a>
             </Button>
@@ -159,7 +159,7 @@ export default function ProgressPage() {
             return (
               <Card key={subject.id} className="group overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[40px] hover:border-white/10 transition-all duration-700 hover:shadow-[0_0_60px_rgba(0,0,0,0.5)]">
                 <div className="flex flex-col lg:flex-row">
-                  {/* Strategic Telemetry */}
+                  {/* Progress Info */}
                   <div className="p-10 md:p-12 flex-1 space-y-12">
                     <div className="flex flex-wrap justify-between items-start gap-8">
                       <div className="space-y-4">
@@ -169,26 +169,26 @@ export default function ProgressPage() {
                           </h3>
                           {getDifficultyBadge(subject.difficulty)}
                         </div>
-                        <div className="flex items-center gap-8 text-[10px] font-black uppercase tracking-[0.3em] text-white/30">
+                        <div className="flex items-center gap-8 text-[10px] font-black uppercase tracking-widest text-white/30">
                           <span className="flex items-center gap-2.5">
                             <Layers className="h-4 w-4" />
-                            {subject.total_topics} Total Nodes
+                            {subject.total_topics} Total Topics
                           </span>
                           <span className="flex items-center gap-2.5">
                             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                            {subject.completed_topics || 0} Resolved
+                            {subject.completed_topics || 0} Completed
                           </span>
                         </div>
                       </div>
                       
                       <div className="flex flex-col items-end">
-                        <span className="text-[9px] font-black uppercase text-white/20 tracking-[0.4em] mb-2">Time Horizon</span>
+                        <span className="text-[9px] font-black uppercase text-white/20 tracking-widest mb-2">Remaining Time</span>
                         <Badge 
                           variant={daysLeft < 7 ? "destructive" : "secondary"} 
-                          className="h-10 px-5 text-[10px] font-black uppercase tracking-[0.2em] border-none shadow-2xl rounded-xl"
+                          className="h-10 px-5 text-[10px] font-black uppercase tracking-widest border-none shadow-2xl rounded-xl"
                         >
                           <Clock className="h-4 w-4 mr-3" />
-                          {daysLeft} Days Remaining
+                          {daysLeft} Days Left
                         </Badge>
                       </div>
                     </div>
@@ -197,7 +197,7 @@ export default function ProgressPage() {
                       <div className="flex justify-between items-end px-1">
                         <div className="flex items-center gap-3">
                           <TrendingUp className="h-5 w-5 text-primary animate-pulse" />
-                          <span className="text-[10px] font-black uppercase tracking-[0.5em] text-white/20">Mastery Sync Status</span>
+                          <span className="text-[10px] font-black uppercase tracking-widest text-white/20">Completion Status</span>
                         </div>
                         <span className="text-5xl font-black text-white tabular-nums tracking-tighter">
                           {Math.round(progress)}<span className="text-xl text-white/20 ml-1">%</span>
@@ -212,12 +212,12 @@ export default function ProgressPage() {
                     </div>
                   </div>
 
-                  {/* Operation Terminal */}
+                  {/* Update Panel */}
                   <div className="bg-black/40 backdrop-blur-2xl border-t lg:border-t-0 lg:border-l border-white/5 p-10 md:p-12 lg:w-[380px] flex flex-col justify-center gap-10">
                     {editingId === subject.id ? (
                       <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
                         <div className="space-y-2">
-                          <Label className="text-[9px] font-black uppercase tracking-[0.4em] text-white/30 block text-center">Node Delta Update</Label>
+                          <Label className="text-[9px] font-black uppercase tracking-widest text-white/30 block text-center">Update Topics</Label>
                           <div className="relative">
                             <Input 
                               type="number" 
@@ -227,13 +227,13 @@ export default function ProgressPage() {
                               max={subject.total_topics}
                               onChange={(e) => setEditValue(parseInt(e.target.value) || 0)} 
                             />
-                            <span className="absolute right-6 top-1/2 -translate-y-1/2 text-[9px] font-black text-white/20 uppercase tracking-widest">Nodes</span>
+                            <span className="absolute right-6 top-1/2 -translate-y-1/2 text-[9px] font-black text-white/20 uppercase tracking-widest">Topics</span>
                           </div>
                         </div>
                         <div className="flex gap-4">
                           <Button className="flex-1 h-14 rounded-2xl font-black shadow-primary/20" onClick={() => handleUpdate(subject)}>
                             <Save className="h-4 w-4 mr-2" />
-                            Commit
+                            Save
                           </Button>
                           <Button variant="outline" size="icon" className="h-14 w-14 rounded-2xl border-white/10 hover:bg-white/5" onClick={() => setEditingId(null)}>
                             <X className="h-6 w-6" />
@@ -244,7 +244,7 @@ export default function ProgressPage() {
                       <div className="space-y-10">
                         <div className="flex justify-between items-center px-2">
                           <div className="flex flex-col">
-                            <span className="text-[9px] font-black uppercase text-white/20 tracking-[0.4em]">Pressure Score</span>
+                            <span className="text-[9px] font-black uppercase text-white/20 tracking-widest">Stress Level</span>
                             <div className="flex items-center gap-3 mt-1.5">
                               <Thermometer className={cn("h-5 w-5", stress > 10 ? "text-destructive shadow-[0_0_15px_rgba(239,68,68,0.5)]" : stress > 4 ? "text-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.5)]" : "text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)]")} />
                               <span className="text-3xl font-black text-white tabular-nums tracking-tighter">{stress.toFixed(1)}</span>
@@ -264,7 +264,7 @@ export default function ProgressPage() {
                         >
                           <div className="flex items-center gap-4">
                             <Edit2 className="h-5 w-5 text-primary group-hover/btn:rotate-12 transition-all" />
-                            <span className="font-black uppercase tracking-[0.2em] text-[11px]">Sync Progress</span>
+                            <span className="font-black uppercase tracking-widest text-[11px]">Update Progress</span>
                           </div>
                           <TrendingUp className="h-4 w-4 opacity-20 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-all" />
                         </Button>

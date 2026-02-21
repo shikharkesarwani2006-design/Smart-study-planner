@@ -17,6 +17,7 @@ import {
   Cpu
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 export default function DailyPlanPage() {
   const { user } = useUser();
@@ -75,17 +76,17 @@ export default function DailyPlanPage() {
     <div className="max-w-5xl mx-auto flex flex-col gap-16 pb-32">
       <div className="space-y-4">
         <div className="flex items-center gap-4">
-          <Badge variant="outline" className="px-5 py-1.5 text-[10px] uppercase tracking-[0.5em] font-black border-primary/20 bg-primary/5 text-primary rounded-full">
-            Operational Agenda
+          <Badge variant="outline" className="px-5 py-1.5 text-[10px] uppercase tracking-widest font-black border-primary/20 bg-primary/5 text-primary rounded-full">
+            Daily Tasks
           </Badge>
-          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-primary/40">
+          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-primary/40">
             <Activity className="h-3.5 w-3.5" />
-            Ready for Sync
+            Up to date
           </div>
         </div>
-        <h1 className="text-6xl md:text-7xl font-black font-headline tracking-tighter text-white">Daily Operations</h1>
+        <h1 className="text-6xl md:text-7xl font-black font-headline tracking-tighter text-white">Today's Study Plan</h1>
         <p className="text-muted-foreground/60 text-xl font-medium max-w-3xl leading-relaxed">
-          Autonomous workload allocation derived from structural topic complexity, volume, and exam proximity telemetry.
+          Personalized study tasks based on upcoming exams and remaining topics.
         </p>
       </div>
 
@@ -94,29 +95,29 @@ export default function DailyPlanPage() {
           <div className="p-10 glass-morphism rounded-full mb-10 animate-float">
             <CalendarClock className="h-24 w-24 text-primary/10" />
           </div>
-          <h3 className="text-4xl font-black text-white tracking-tighter mb-4">Agenda Synchronized</h3>
+          <h3 className="text-4xl font-black text-white tracking-tighter mb-4">All caught up</h3>
           <p className="text-muted-foreground/50 max-w-md mb-12 text-lg font-medium leading-relaxed">
-            All neural academic strings are currently updated. No high-urgency directives identified for the current cycle.
+            All your subjects are currently up to date. No urgent tasks for today.
           </p>
           <Button variant="outline" asChild className="rounded-[24px] h-18 px-12 text-lg border-white/10 hover:bg-white/5 transition-all shadow-2xl group">
             <Link href="/subjects/add" className="flex items-center">
-              Initialize Directive
+              Add a Subject
               <Cpu className="ml-3 h-5 w-5 group-hover:rotate-12 transition-all" />
             </Link>
           </Button>
         </Card>
       ) : (
         <div className="space-y-12">
-          <div className="flex items-center gap-4 px-3 text-[11px] font-black uppercase text-primary/40 tracking-[0.6em]">
+          <div className="flex items-center gap-4 px-3 text-[11px] font-black uppercase text-primary/40 tracking-widest">
             <div className="h-px w-10 bg-primary/20" />
-            Priority Operational Stack
+            Study Priority
           </div>
           
           <div className="grid gap-10">
             {dailyTasks.map((task) => (
               <Card key={task.id} className="group relative overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[48px] hover-lift">
                 <div className="flex flex-col md:flex-row min-h-[220px]">
-                  {/* Status Glimmer Bar */}
+                  {/* Status Bar */}
                   <div className={cn(
                     "w-2 md:w-3 shrink-0 transition-all duration-1000",
                     task.priority === "High" ? "bg-destructive shadow-[0_0_30px_rgba(239,68,68,0.5)]" : 
@@ -131,25 +132,25 @@ export default function DailyPlanPage() {
                           <h3 className="text-4xl font-black text-white tracking-tighter group-hover:text-primary transition-colors">{task.name}</h3>
                           <Badge 
                             variant={task.priority === "High" ? "destructive" : "secondary"}
-                            className="px-5 py-2 text-[10px] font-black tracking-[0.2em] uppercase border-none rounded-xl"
+                            className="px-5 py-2 text-[10px] font-black tracking-widest uppercase border-none rounded-xl"
                           >
                             {task.priority} Priority
                           </Badge>
                         </div>
                         <div className="flex flex-wrap items-center gap-10">
-                          <span className="text-[11px] font-black text-white/30 uppercase tracking-[0.3em] flex items-center gap-3">
+                          <span className="text-[11px] font-black text-white/30 uppercase tracking-widest flex items-center gap-3">
                             <Clock className="h-4.5 w-4.5" />
                             Est. {task.estimatedMinutes} Mins
                           </span>
-                          <span className="text-[11px] font-black text-white/30 uppercase tracking-[0.3em] flex items-center gap-3">
+                          <span className="text-[11px] font-black text-white/30 uppercase tracking-widest flex items-center gap-3">
                             <CalendarClock className="h-4.5 w-4.5" />
-                            {task.daysLeft} Cycles to Final
+                            {task.daysLeft} Days to Exam
                           </span>
                         </div>
                       </div>
                       
                       <div className="flex flex-col items-end">
-                        <span className="text-[10px] font-black uppercase text-white/10 tracking-[0.6em] mb-2">Urgency Index</span>
+                        <span className="text-[10px] font-black uppercase text-white/10 tracking-widest mb-2">Urgency</span>
                         <span className={cn(
                           "text-5xl font-black tabular-nums tracking-tighter",
                           task.urgency > 0.8 ? "text-destructive" : task.urgency > 0.3 ? "text-orange-500" : "text-primary"
@@ -161,15 +162,17 @@ export default function DailyPlanPage() {
 
                     <div className="mt-12 p-8 rounded-[32px] bg-black/40 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-10 group-hover:bg-black/60 transition-all">
                       <div className="space-y-2">
-                        <span className="text-[10px] font-black uppercase text-white/10 tracking-[0.5em]">Target Operational Load</span>
+                        <span className="text-[10px] font-black uppercase text-white/10 tracking-widest">Today's Target</span>
                         <p className="text-white/70 font-black text-xl tracking-tight leading-none">
-                          Resolve <span className="text-primary text-3xl mx-2 shadow-primary/20">{task.topicsToday}</span> Academic Nodes
+                          Complete <span className="text-primary text-3xl mx-2 shadow-primary/20">{task.topicsToday}</span> Topics
                         </p>
                       </div>
                       
-                      <Button variant="ghost" className="h-16 px-8 rounded-3xl bg-white/5 hover:bg-primary hover:text-white group-hover:translate-x-1 transition-all border border-white/5 font-black text-[11px] uppercase tracking-widest">
-                        Initialize Task
-                        <ArrowRight className="ml-3 h-5 w-5" />
+                      <Button variant="ghost" asChild className="h-16 px-8 rounded-3xl bg-white/5 hover:bg-primary hover:text-white group-hover:translate-x-1 transition-all border border-white/5 font-black text-[11px] uppercase tracking-widest">
+                        <Link href="/update-progress">
+                          Log Progress
+                          <ArrowRight className="ml-3 h-5 w-5" />
+                        </Link>
                       </Button>
                     </div>
                   </div>

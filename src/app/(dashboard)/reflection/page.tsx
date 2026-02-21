@@ -39,7 +39,7 @@ export default function ReflectionPage() {
     if (safeSubjects.length === 0) {
       toast({ 
         variant: "destructive", 
-        title: "Missing Data", 
+        title: "No Data", 
         description: "Please add at least one subject to generate an analysis." 
       });
       return;
@@ -81,7 +81,7 @@ export default function ReflectionPage() {
     } catch (error: any) {
       toast({ 
         variant: "destructive", 
-        title: "Reflection failed", 
+        title: "Analysis failed", 
         description: error.message || "An error occurred while generating your reflection." 
       });
     } finally {
@@ -92,7 +92,7 @@ export default function ReflectionPage() {
   if (subjectsLoading) return (
     <div className="p-8 flex flex-col items-center justify-center min-h-[400px]">
       <Loader2 className="h-10 w-10 text-primary animate-spin mb-4" />
-      <p className="text-muted-foreground font-medium">Gathering academic insights...</p>
+      <p className="text-muted-foreground font-medium">Analyzing your progress...</p>
     </div>
   );
 
@@ -101,11 +101,11 @@ export default function ReflectionPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2">
           <Badge variant="secondary" className="px-2 py-0.5 text-[10px] uppercase tracking-widest font-bold">
-            Intelligent Review
+            Weekly Analysis
           </Badge>
-          <h1 className="text-4xl font-black font-headline tracking-tight text-slate-900">Weekly Reflection</h1>
+          <h1 className="text-4xl font-black font-headline tracking-tight text-white">Weekly Reflection</h1>
           <p className="text-muted-foreground text-lg font-medium leading-relaxed max-w-2xl">
-            Leverage AI to analyze your academic momentum and receive strategic guidance for the week ahead.
+            Get personalized insights into your study habits and receive strategic advice for the week ahead.
           </p>
         </div>
         <Button 
@@ -129,31 +129,31 @@ export default function ReflectionPage() {
       </div>
 
       {!reflection ? (
-        <Card className="bg-white border-none shadow-xl py-24 text-center overflow-hidden relative group">
+        <Card className="bg-white/5 border-none shadow-xl py-24 text-center overflow-hidden relative group">
           <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-50" />
-          <FileText className="h-20 w-20 text-slate-200 mx-auto mb-6 transition-transform group-hover:scale-110 duration-500" />
-          <h3 className="text-2xl font-black text-slate-800 font-headline mb-3">Ready for your weekly check-in?</h3>
+          <FileText className="h-20 w-20 text-white/10 mx-auto mb-6 transition-transform group-hover:scale-110 duration-500" />
+          <h3 className="text-2xl font-black text-white font-headline mb-3">Ready for your weekly check-in?</h3>
           <p className="text-muted-foreground max-w-sm mx-auto font-medium px-4">
-            ExamSmart will evaluate your progress metrics, stress levels, and exam dates to synthesize a personalized action plan.
+            We will analyze your topics, stress levels, and upcoming exams to create a custom study plan for you.
           </p>
         </Card>
       ) : (
         <div className="grid gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           {/* Performance Summary */}
-          <Card className="border-none shadow-xl bg-white overflow-hidden">
+          <Card className="border-none shadow-xl bg-white/5 overflow-hidden">
             <CardHeader className="pb-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-primary/10 rounded-xl">
                   <TrendingUp className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl font-black font-headline">Performance Summary</CardTitle>
-                  <CardDescription>Synthesized overview of your current week</CardDescription>
+                  <CardTitle className="text-xl font-black font-headline text-white">Performance Summary</CardTitle>
+                  <CardDescription>Overview of your week</CardDescription>
                 </div>
               </div>
             </CardHeader>
             <CardContent>
-              <p className="text-lg leading-relaxed text-slate-700 font-medium italic">
+              <p className="text-lg leading-relaxed text-white/80 font-medium italic">
                 "{reflection.performanceSummary}"
               </p>
             </CardContent>
@@ -161,21 +161,21 @@ export default function ReflectionPage() {
 
           {/* Improvement Suggestions */}
           <div className="grid gap-6">
-            <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-primary tracking-[0.2em]">
+            <div className="flex items-center gap-2 px-2 text-[10px] font-black uppercase text-primary tracking-widest">
               <Target className="h-3 w-3" />
-              Strategic Improvements
+              Recommendations
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {reflection.improvementSuggestions.map((suggestion, index) => (
-                <Card key={index} className="border-none shadow-md bg-white hover:shadow-lg transition-all border-t-4 border-t-primary/20">
+                <Card key={index} className="border-none shadow-md bg-white/5 hover:shadow-lg transition-all border-t-4 border-t-primary/20">
                   <CardContent className="p-6 pt-8 relative">
-                    <span className="absolute top-2 right-4 text-4xl font-black text-slate-50 italic select-none">0{index + 1}</span>
+                    <span className="absolute top-2 right-4 text-4xl font-black text-white/5 italic select-none">0{index + 1}</span>
                     <div className="flex flex-col gap-4">
-                      <div className="p-2 bg-slate-50 rounded-lg w-fit">
+                      <div className="p-2 bg-white/5 rounded-lg w-fit">
                         <CheckCircle2 className="h-4 w-4 text-primary" />
                       </div>
-                      <p className="text-sm font-bold text-slate-700 leading-relaxed">
+                      <p className="text-sm font-bold text-white/90 leading-relaxed">
                         {suggestion}
                       </p>
                     </div>
@@ -186,7 +186,7 @@ export default function ReflectionPage() {
           </div>
 
           {/* Motivation Line */}
-          <Card className="bg-slate-900 text-white shadow-2xl border-none overflow-hidden relative">
+          <Card className="bg-primary/10 text-white shadow-2xl border-none overflow-hidden relative">
             <div className="absolute top-0 right-0 p-8 opacity-10">
               <Sparkles className="h-32 w-32" />
             </div>
@@ -197,7 +197,7 @@ export default function ReflectionPage() {
               </h2>
               <div className="flex items-center justify-center gap-2">
                 <div className="h-px w-8 bg-primary" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-primary">Stay Focused</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-primary">Keep going</span>
                 <div className="h-px w-8 bg-primary" />
               </div>
             </CardContent>
