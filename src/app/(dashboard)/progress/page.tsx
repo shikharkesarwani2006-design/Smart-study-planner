@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, doc, updateDoc, serverTimestamp, getDoc } from "firebase/firestore";
-import { calculateDaysLeft, calculateStress } from "@/lib/db";
+import { calculateDaysLeft, calculateStress, calculateRisk } from "@/lib/db";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -23,7 +23,9 @@ import {
   TrendingUp,
   History,
   Cpu,
-  Orbit
+  Orbit,
+  AlertTriangle,
+  ShieldAlert
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -112,6 +114,21 @@ export default function ProgressPage() {
     );
   };
 
+  const getRiskBadge = (risk: string) => {
+    const variants: Record<string, string> = {
+      High: "bg-destructive/10 text-destructive border-destructive/20 shadow-[0_0_20px_rgba(239,68,68,0.2)]",
+      Moderate: "bg-orange-500/10 text-orange-500 border-orange-500/20 shadow-[0_0_20px_rgba(249,115,22,0.2)]",
+      Low: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20 shadow-[0_0_20px_rgba(16,185,129,0.2)]"
+    };
+    
+    return (
+      <Badge variant="outline" className={cn("px-4 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl border flex items-center gap-2", variants[risk])}>
+        <AlertTriangle className="h-3 w-3" />
+        {risk} Risk
+      </Badge>
+    );
+  };
+
   if (isLoading) return (
     <div className="p-12 space-y-8 max-w-5xl mx-auto">
       <div className="h-10 w-48 bg-white/5 animate-pulse rounded-full" />
@@ -131,7 +148,7 @@ export default function ProgressPage() {
         </Badge>
         <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-white">Subject Progress</h1>
         <p className="text-muted-foreground/60 text-lg font-medium max-w-2xl">
-          Track your progress and completion rates for each subject.
+          Track your progress and exam risk level for each subject.
         </p>
       </div>
 
@@ -155,6 +172,7 @@ export default function ProgressPage() {
             const progress = (subject.completed_topics / subject.total_topics) * 100 || 0;
             const daysLeft = calculateDaysLeft(subject.exam_date);
             const stress = calculateStress(subject);
+            const risk = calculateRisk(subject);
             
             return (
               <Card key={subject.id} className="group overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[40px] hover:border-white/10 transition-all duration-700 hover:shadow-[0_0_60px_rgba(0,0,0,0.5)]">
@@ -167,7 +185,10 @@ export default function ProgressPage() {
                           <h3 className="text-4xl font-black text-white tracking-tighter group-hover:text-primary transition-colors">
                             {subject.name}
                           </h3>
-                          {getDifficultyBadge(subject.difficulty)}
+                          <div className="flex items-center gap-3">
+                            {getDifficultyBadge(subject.difficulty)}
+                            {getRiskBadge(risk)}
+                          </div>
                         </div>
                         <div className="flex items-center gap-8 text-[10px] font-black uppercase tracking-widest text-white/30">
                           <span className="flex items-center gap-2.5">
@@ -250,9 +271,13 @@ export default function ProgressPage() {
                               <span className="text-3xl font-black text-white tabular-nums tracking-tighter">{stress.toFixed(1)}</span>
                             </div>
                           </div>
-                          <Badge variant="outline" className="border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl text-white/40">
-                            Urgency {((subject.difficulty / Math.max(daysLeft, 1))).toFixed(2)}
-                          </Badge>
+                          <div className="flex flex-col items-end">
+                             <span className="text-[9px] font-black uppercase text-white/20 tracking-widest">Risk Predictor</span>
+                             <span className={cn(
+                               "text-xl font-black tracking-tighter mt-1",
+                               risk === "High" ? "text-destructive" : risk === "Moderate" ? "text-orange-500" : "text-emerald-500"
+                             )}>{risk}</span>
+                          </div>
                         </div>
                         
                         <Button 

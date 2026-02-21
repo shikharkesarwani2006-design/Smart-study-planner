@@ -23,11 +23,12 @@ import {
   Orbit,
   ArrowUpRight,
   ShieldAlert,
-  HeartPulse
+  HeartPulse,
+  AlertTriangle
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { calculateDaysLeft, calculateStress } from "@/lib/db";
+import { calculateDaysLeft, calculateStress, calculateRisk } from "@/lib/db";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -223,7 +224,7 @@ export default function DashboardPage() {
                       </div>
                       <span className="text-[14px] font-black text-primary uppercase tracking-widest">{Math.round(stats.xp || 0)}/100 XP</span>
                     </div>
-                    <Progress value={stats.xp || 0} className="h-6 bg-white/5 border-none p-1" indicatorClassName="bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full shadow-[0_0_30px_rgba(14,165,233,0.5)]" />
+                    <Progress value={stats.xp || 0} className="h-6 bg-white/5 border-none p-1" indicatorClassName="bg-gradient-to-r from-blue-600 to-cyan-400 shadow-[0_0_30px_rgba(14,165,233,0.5)]" />
                   </div>
                 </div>
               </Card>
@@ -304,13 +305,13 @@ export default function DashboardPage() {
           <div className="space-y-16 flex flex-col h-full">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-4xl font-black tracking-tighter text-white">Subject Feed</h3>
-                <Orbit className="h-12 w-12 text-primary/20 animate-spin-slow" />
+                <h3 className="text-4xl font-black tracking-tighter text-white">Risk Predictor</h3>
+                <ShieldAlert className="h-12 w-12 text-primary/20" />
               </div>
-              <p className="text-lg font-medium text-muted-foreground/40 uppercase tracking-widest text-[11px]">Recent subject snapshots</p>
+              <p className="text-lg font-medium text-muted-foreground/40 uppercase tracking-widest text-[11px]">Exam success probability</p>
             </div>
             
-            <div className="space-y-16 flex-1">
+            <div className="space-y-12 flex-1 overflow-y-auto custom-scrollbar pr-2">
               {(subjects || []).length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center space-y-12 opacity-20">
                   <BookOpen className="h-24 w-24" />
@@ -320,24 +321,45 @@ export default function DashboardPage() {
                   </Button>
                 </div>
               ) : (
-                (subjects || []).slice(0, 4).map(subject => {
+                (subjects || []).slice(0, 5).map(subject => {
+                  const risk = calculateRisk(subject);
                   const progress = (subject.completed_topics / subject.total_topics) * 100 || 0;
+                  
                   return (
-                    <div key={subject.id} className="space-y-6 group/item cursor-default">
+                    <div key={subject.id} className="space-y-5 group/item cursor-default border-b border-white/5 pb-8 last:border-0">
                       <div className="flex justify-between items-center">
-                        <span className="font-black text-2xl text-white group-hover/item:text-primary transition-colors tracking-tighter">{subject.name}</span>
+                        <div className="flex flex-col gap-1">
+                          <span className="font-black text-2xl text-white group-hover/item:text-primary transition-colors tracking-tighter">{subject.name}</span>
+                          <div className="flex items-center gap-2">
+                            <AlertTriangle className={cn(
+                              "h-3 w-3",
+                              risk === "High" ? "text-destructive" : risk === "Moderate" ? "text-orange-500" : "text-emerald-500"
+                            )} />
+                            <span className={cn(
+                              "text-[9px] font-black uppercase tracking-widest",
+                              risk === "High" ? "text-destructive" : risk === "Moderate" ? "text-orange-500" : "text-emerald-500"
+                            )}>{risk} Risk</span>
+                          </div>
+                        </div>
                         <Badge variant="outline" className="px-4 py-1.5 rounded-xl border-primary/20 text-primary font-black text-[10px]">{Math.round(progress)}%</Badge>
                       </div>
-                      <Progress value={progress} className="h-3 bg-white/5 border-none p-0.5" indicatorClassName="bg-gradient-to-r from-blue-600 to-cyan-400 shadow-[0_0_20px_rgba(14,165,233,0.3)]" />
+                      <Progress 
+                        value={progress} 
+                        className="h-2 bg-white/5 border-none" 
+                        indicatorClassName={cn(
+                          "shadow-[0_0_15px_rgba(14,165,233,0.3)]",
+                          risk === "High" ? "bg-destructive" : risk === "Moderate" ? "bg-orange-500" : "bg-emerald-500"
+                        )} 
+                      />
                     </div>
                   );
                 })
               )}
             </div>
             
-            <Button asChild variant="ghost" className="w-full h-20 rounded-full text-[11px] font-black uppercase tracking-widest group hover:bg-white/5 border border-white/5 mt-12">
+            <Button asChild variant="ghost" className="w-full h-20 rounded-full text-[11px] font-black uppercase tracking-widest group hover:bg-white/5 border border-white/5 mt-12 shrink-0">
               <Link href="/progress" className="flex items-center justify-center">
-                View All Subjects <ChevronRight className="ml-4 h-6 w-6 group-hover:translate-x-2 transition-transform" />
+                Review All Risks <ChevronRight className="ml-4 h-6 w-6 group-hover:translate-x-2 transition-transform" />
               </Link>
             </Button>
           </div>
