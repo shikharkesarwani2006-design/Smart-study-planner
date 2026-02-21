@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -11,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { BrainCircuit, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { doc, getDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, serverTimestamp, collection, getDocs, writeBatch } from "firebase/firestore";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -31,6 +32,18 @@ export default function LoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
+      // 1. Clear chat history for a fresh session on every login
+      const chatRef = collection(firestore, "users", user.uid, "chat");
+      const chatSnap = await getDocs(chatRef);
+      if (!chatSnap.empty) {
+        const batch = writeBatch(firestore);
+        chatSnap.forEach((msgDoc) => {
+          batch.delete(msgDoc.ref);
+        });
+        await batch.commit();
+      }
+
+      // 2. Ensure profile exists
       const userProfileRef = doc(firestore, "users", user.uid);
       const docSnap = await getDoc(userProfileRef);
       if (!docSnap.exists()) {
