@@ -1,8 +1,7 @@
-
 'use server';
 /**
- * @fileOverview A context-aware chat assistant for ExamSmart with selectable personality modes.
- * This flow executes on the server (acting as a Cloud Function) to secure API keys and logic.
+ * @fileOverview A data-aware academic mentor chat assistant for ExamSmart.
+ * This flow executes on the server to secure API keys and provide structured academic coaching.
  *
  * - chatWithAssistant - A server-side function that handles the AI chat process.
  * - ChatWithAssistantInput - The input type for the chatWithAssistant function.
@@ -30,59 +29,55 @@ const ChatWithAssistantInputSchema = z.object({
 });
 export type ChatWithAssistantInput = z.infer<typeof ChatWithAssistantInputSchema>;
 
-const PromptInputSchema = ChatWithAssistantInputSchema.extend({
-  personalityInstructions: z.string().describe('The detailed instructions for the selected personality.'),
-});
-
 const ChatWithAssistantOutputSchema = z.object({
-  text: z.string().describe('The AI response text.'),
+  priorityFocus: z.string().describe('The most urgent task or topic for the student to focus on right now.'),
+  weeklyStrategy: z.string().describe('A high-level strategic approach for the student for the upcoming 7 days.'),
+  stressManagementTip: z.string().describe('A specific, actionable tip to manage current stress levels based on workload.'),
+  conversationalResponse: z.string().describe('A natural, conversational response to the user\'s message.'),
 });
 export type ChatWithAssistantOutput = z.infer<typeof ChatWithAssistantOutputSchema>;
 
 const personalityConfig = {
   coach: `MODE: Strict Coach
-- Tone: No-nonsense, disciplined, high-pressure, and direct.
-- Focus: Hard work, overcoming excuses, and hitting targets at all costs.
-- Style: Short, commanding, and demanding excellence.`,
-  mentor: `MODE: Friendly Mentor
-- Tone: Encouraging, supportive, warm, and growth-oriented.
-- Focus: Psychological well-being, steady progress, and self-belief.
-- Style: Conversational, empathetic, and patient.`,
+- Tone: Disciplined, direct, and high-performance focused.
+- Strategy: Prioritize intensity and efficiency. No excuses.`,
+  mentor: `MODE: Academic Mentor
+- Tone: Wise, supportive, and balanced.
+- Strategy: Long-term growth, deep understanding, and sustainable habits.`,
   planner: `MODE: Strategic Planner
-- Tone: Logical, objective, data-driven, and highly analytical.
-- Focus: Optimization, ROI on study time, and efficiency.
-- Style: Bullet points, structured logic, and resource allocation.`,
+- Tone: Analytical, logical, and resource-focused.
+- Strategy: Optimization of time, data-driven prioritization, and structural logic.`,
 };
 
 const assistantPrompt = ai.definePrompt({
   name: 'chatWithAssistantPrompt',
-  input: { schema: PromptInputSchema },
+  input: { schema: ChatWithAssistantInputSchema.extend({ personalityInstructions: z.string() }) },
   output: { schema: ChatWithAssistantOutputSchema },
-  prompt: `You are an AI academic assistant. 
+  prompt: `You are a premium AI Academic Mentor. Your goal is to guide the student towards exam success using their real-time data.
 
 {{{personalityInstructions}}}
 
-Here is the student's current academic data: 
-
+### STUDENT ACADEMIC CONTEXT:
 {{#each subjects}}
-- Subject: {{{name}}}
-  Mastery: {{completionPercentage}}%
-  Stress Level: {{stressLevel}} (higher means more pressure)
-  Timeline: {{daysLeft}} days until exam
+- {{{name}}} ({{{completionPercentage}}}% Mastered)
+  Current Stress: {{{stressLevel}}} / 20
+  Exam in: {{{daysLeft}}} days
 {{/each}}
 
-Guidelines:
-1. Always stay in character based on the personality mode specified.
-2. Give strategic advice based on the mastery levels, stress levels, and proximity to exams.
-3. Keep the tone insightful.
-4. Be concise but structured.
+### GUIDELINES:
+1. Analyze the subjects provided. Identify the one with the highest stress or nearest exam with low completion.
+2. Provide structured advice in four parts:
+   - Priority Focus: What should they do FIRST?
+   - Weekly Strategy: How should they structure their next 7 days?
+   - Stress Management: A specific tip based on their workload stress.
+   - Conversational Response: A natural reply to their query: "{{{message}}}"
 
-Recent History:
+Recent Conversation:
 {{#each history}}
 - {{{role}}}: {{{content}}}
 {{/each}}
 
-User's Question: {{{message}}}
+User's Input: {{{message}}}
 
 Response:`,
 });
@@ -103,20 +98,16 @@ const chatWithAssistantFlow = ai.defineFlow(
       });
 
       if (!output) {
-        throw new Error('AI Synthesis yielded no result.');
+        throw new Error('AI Analysis yielded no result.');
       }
       return output;
     } catch (error: any) {
       console.error('Genkit Flow Error:', error);
-      throw new Error(`Neural Link Error: ${error.message || 'Operation failed'}`);
+      throw new Error(`AI Communication Error: ${error.message || 'Operation failed'}`);
     }
   }
 );
 
-/**
- * Main server-side entry point for the AI Assistant.
- * Acts as a secure "Cloud Function" for the chat interface.
- */
 export async function chatWithAssistant(input: ChatWithAssistantInput): Promise<ChatWithAssistantOutput> {
   return chatWithAssistantFlow(input);
 }
