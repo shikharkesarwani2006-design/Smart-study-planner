@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
 import { collection, doc, serverTimestamp } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { 
   Trophy, 
@@ -21,7 +21,9 @@ import {
   Sparkles,
   Cpu,
   Orbit,
-  ArrowUpRight
+  ArrowUpRight,
+  ShieldAlert,
+  HeartPulse
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -34,6 +36,11 @@ export default function DashboardPage() {
   const firestore = useFirestore();
   const streakUpdated = useRef(false);
   const backlogChecked = useRef(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const subjectsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -100,7 +107,42 @@ export default function DashboardPage() {
     checkBacklogs();
   }, [subjects, user, firestore]);
 
-  if (subjectsLoading || statsLoading) return (
+  const metrics = useMemo(() => {
+    if (!subjects || !mounted) return null;
+    
+    const safeSubjects = subjects || [];
+    const totalT = safeSubjects.reduce((acc, s) => acc + (s.total_topics || 0), 0);
+    const completedT = safeSubjects.reduce((acc, s) => acc + (s.completed_topics || 0), 0);
+    const overallP = totalT > 0 ? (completedT / totalT) * 100 : 0;
+    
+    const remainingT = safeSubjects.reduce((acc, s) => acc + ((s.total_topics || 0) - (s.completed_topics || 0) + (s.backlog_topics || 0)), 0);
+    
+    const exams = safeSubjects.map(s => calculateDaysLeft(s.exam_date));
+    const closestE = exams.length > 0 ? Math.min(...exams) : null;
+    
+    const stressLevels = safeSubjects.map(s => calculateStress(s));
+    const avgStress = stressLevels.length > 0 ? stressLevels.reduce((a, b) => a + b, 0) / stressLevels.length : 0;
+    
+    let riskLabel = "Low";
+    let riskVariant: "default" | "primary" | "warning" | "destructive" = "default";
+    if (avgStress > 12) { riskLabel = "Critical"; riskVariant = "destructive"; }
+    else if (avgStress > 8) { riskLabel = "High"; riskVariant = "destructive"; }
+    else if (avgStress > 4) { riskLabel = "Moderate"; riskVariant = "warning"; }
+
+    const consistency = stats ? Math.min((stats.streak / 7) * 100, 100) : 0;
+
+    return {
+      overallProgress: overallP,
+      remainingTopics: remainingT,
+      closestExam: closestE,
+      burnoutRisk: riskLabel,
+      riskVariant,
+      consistency,
+      activeSubjects: safeSubjects.length
+    };
+  }, [subjects, stats, mounted]);
+
+  if (subjectsLoading || statsLoading || !mounted) return (
     <div className="space-y-12 page-transition p-12">
       <div className="flex flex-col gap-6">
         <div className="h-6 w-32 bg-white/5 animate-pulse rounded-full" />
@@ -113,15 +155,6 @@ export default function DashboardPage() {
       </div>
     </div>
   );
-
-  const safeSubjects = subjects || [];
-  const totalTopics = safeSubjects.reduce((acc, s) => acc + (s.total_topics || 0), 0);
-  const completedTopics = safeSubjects.reduce((acc, s) => acc + (s.completed_topics || 0), 0);
-  const overallProgress = totalTopics > 0 ? (completedTopics / totalTopics) * 100 : 0;
-  const weakestSubject = [...safeSubjects].sort((a, b) => ((a.completed_topics / (a.total_topics || 1)) || 0) - ((b.completed_topics / (b.total_topics || 1)) || 0))[0];
-  const highestStressSubject = [...safeSubjects].sort((a, b) => calculateStress(b) - calculateStress(a))[0];
-  const closestExamSubject = [...safeSubjects].sort((a, b) => calculateDaysLeft(a.exam_date) - calculateDaysLeft(b.exam_date))[0];
-  const totalRemainingTopics = safeSubjects.reduce((acc, s) => acc + ((s.total_topics || 0) - (s.completed_topics || 0) + (s.backlog_topics || 0)), 0);
 
   return (
     <div className="max-w-[1400px] mx-auto space-y-32 pb-48 px-4">
@@ -143,7 +176,7 @@ export default function DashboardPage() {
                 <span className="text-primary italic opacity-90">Dashboard.</span>
               </h1>
               <p className="max-w-3xl text-muted-foreground/60 text-xl md:text-3xl font-medium animate-in fade-in duration-1000 leading-relaxed">
-                Your study plan is active. You are currently working at <span className="text-white font-bold">Peak Efficiency</span>.
+                Welcome back. You are currently tracking <span className="text-white font-bold">{metrics?.activeSubjects || 0} subjects</span>.
               </p>
             </div>
 
@@ -200,12 +233,48 @@ export default function DashboardPage() {
       </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-        <CommandStatCard title="Overall Mastery" value={`${overallProgress.toFixed(1)}%`} desc="Total curriculum completed." icon={<Orbit />} variant="primary" />
-        <CommandStatCard title="Weakest Subject" value={weakestSubject?.name || "None"} desc="Needs immediate attention." icon={<Target />} variant="destructive" />
-        <CommandStatCard title="Stress Level" value={highestStressSubject ? calculateStress(highestStressSubject).toFixed(1) : "0.0"} desc="Based on workload and time." icon={<Zap />} variant="warning" />
-        <CommandStatCard title="Next Exam" value={closestExamSubject ? `${calculateDaysLeft(closestExamSubject.exam_date)}d` : "None"} desc="Days until nearest deadline." icon={<Calendar />} variant="secondary" />
-        <CommandStatCard title="Active Subjects" value={safeSubjects.length.toString()} desc="Subjects being tracked." icon={<ClipboardList />} variant="default" />
-        <CommandStatCard title="Pending Topics" value={totalRemainingTopics.toString()} desc="Topics left to study." icon={<Layers />} variant="default" />
+        <CommandStatCard 
+          title="Overall Mastery" 
+          value={`${metrics?.overallProgress.toFixed(1)}%`} 
+          desc="Completion rate across all subjects." 
+          icon={<Orbit />} 
+          variant="primary" 
+        />
+        <CommandStatCard 
+          title="Consistency" 
+          value={`${metrics?.consistency.toFixed(0)}%`} 
+          desc="Engagement score based on streak." 
+          icon={<Activity />} 
+          variant="secondary" 
+        />
+        <CommandStatCard 
+          title="Burnout Risk" 
+          value={metrics?.burnoutRisk || "Low"} 
+          desc="Stress levels and workload safety." 
+          icon={<HeartPulse />} 
+          variant={metrics?.riskVariant || "default"} 
+        />
+        <CommandStatCard 
+          title="Closest Exam" 
+          value={metrics?.closestExam !== null ? `${metrics.closestExam}d` : "N/A"} 
+          desc="Days left until your next big test." 
+          icon={<Calendar />} 
+          variant="warning" 
+        />
+        <CommandStatCard 
+          title="Active Load" 
+          value={metrics?.activeSubjects.toString() || "0"} 
+          desc="Current subjects in rotation." 
+          icon={<ClipboardList />} 
+          variant="default" 
+        />
+        <CommandStatCard 
+          title="Pending Topics" 
+          value={metrics?.remainingTopics.toString() || "0"} 
+          desc="Total topics left to master." 
+          icon={<Layers />} 
+          variant="default" 
+        />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-16">
@@ -219,13 +288,13 @@ export default function DashboardPage() {
                 <div className="h-3 w-3 rounded-full bg-primary animate-pulse shadow-[0_0_15px_rgba(14,165,233,0.8)]" />
                 <h2 className="text-6xl font-black tracking-tighter text-white">Quick Actions</h2>
               </div>
-              <p className="text-2xl font-medium text-muted-foreground/50 max-w-2xl">Use these shortcuts to manage your studies and track your progress.</p>
+              <p className="text-2xl font-medium text-muted-foreground/50 max-w-2xl">Shortcuts to manage your progress and plan your sessions.</p>
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-12">
-              <OperationButton href="/update-progress" icon={<Star />} label="Update Progress" color="primary" />
+              <OperationButton href="/update-progress" icon={<Star />} label="Log Progress" color="primary" />
               <OperationButton href="/daily-plan" icon={<Calendar />} label="Daily Tasks" color="cyan" />
-              <OperationButton href="/stress-meter" icon={<Zap />} label="Stress Analysis" color="orange" />
+              <OperationButton href="/stress-meter" icon={<Zap />} label="Stress Check" color="orange" />
               <OperationButton href="/analytics" icon={<TrendingUp />} label="Analytics" color="destructive" />
             </div>
           </div>
@@ -235,14 +304,14 @@ export default function DashboardPage() {
           <div className="space-y-16 flex flex-col h-full">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-4xl font-black tracking-tighter text-white">Subject List</h3>
+                <h3 className="text-4xl font-black tracking-tighter text-white">Subject Feed</h3>
                 <Orbit className="h-12 w-12 text-primary/20 animate-spin-slow" />
               </div>
-              <p className="text-lg font-medium text-muted-foreground/40 uppercase tracking-widest text-[11px]">Real-time progress feed</p>
+              <p className="text-lg font-medium text-muted-foreground/40 uppercase tracking-widest text-[11px]">Recent subject snapshots</p>
             </div>
             
             <div className="space-y-16 flex-1">
-              {safeSubjects.length === 0 ? (
+              {(subjects || []).length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center space-y-12 opacity-20">
                   <BookOpen className="h-24 w-24" />
                   <p className="font-black uppercase tracking-widest text-[10px]">No subjects found</p>
@@ -251,7 +320,7 @@ export default function DashboardPage() {
                   </Button>
                 </div>
               ) : (
-                safeSubjects.slice(0, 4).map(subject => {
+                (subjects || []).slice(0, 4).map(subject => {
                   const progress = (subject.completed_topics / subject.total_topics) * 100 || 0;
                   return (
                     <div key={subject.id} className="space-y-6 group/item cursor-default">
