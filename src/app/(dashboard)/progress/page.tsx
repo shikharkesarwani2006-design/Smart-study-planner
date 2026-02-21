@@ -49,23 +49,32 @@ export default function ProgressPage() {
     try {
       const subjectRef = doc(firestore, "users", user.uid, "subjects", subject.id);
       const newCompleted = Math.min(Math.max(0, editValue), subject.total_topics);
-      const diff = newCompleted - (subject.completed_topics || 0);
+      const oldCompleted = subject.completed_topics || 0;
+      const diff = newCompleted - oldCompleted;
 
       await updateDoc(subjectRef, {
         completed_topics: newCompleted,
         last_update: serverTimestamp()
       });
 
+      // XP and Level Calculation
       if (diff > 0) {
         const statsRef = doc(firestore, "users", user.uid, "stats", "main");
         const statsSnap = await getDoc(statsRef);
         
         if (statsSnap.exists()) {
           const currentStats = statsSnap.data();
-          const gainedXP = diff * 10;
+          
+          // Logic: 10 XP per topic + 50 XP bonus for completing subject
+          let gainedXP = diff * 10;
+          if (newCompleted === subject.total_topics && oldCompleted < subject.total_topics) {
+            gainedXP += 50; // Completion bonus
+          }
+
           let totalXP = (currentStats.xp || 0) + gainedXP;
           let currentLevel = currentStats.level || 1;
           
+          // Level up every 100 XP
           while (totalXP >= 100) {
             totalXP -= 100;
             currentLevel += 1;
@@ -79,7 +88,7 @@ export default function ProgressPage() {
 
           toast({ 
             title: `Progress Saved`,
-            description: `Subject completion updated. +${gainedXP} XP earned.` 
+            description: `+${gainedXP} XP earned. ${totalXP >= 0 ? `Level ${currentLevel}` : ''}` 
           });
         }
       } else {

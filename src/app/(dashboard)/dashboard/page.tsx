@@ -80,34 +80,6 @@ export default function DashboardPage() {
     checkStreak();
   }, [stats, statsDocRef]);
 
-  useEffect(() => {
-    if (!subjects || !user || !firestore || backlogChecked.current) return;
-    const checkBacklogs = async () => {
-      backlogChecked.current = true;
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      for (const subject of subjects) {
-        if (!subject.last_update) continue;
-        const lastUpdateDate = subject.last_update.toDate ? subject.last_update.toDate() : new Date(subject.last_update);
-        const diffInDays = Math.floor((now.getTime() - lastUpdateDate.getTime()) / (1000 * 60 * 60 * 24));
-        if (diffInDays > 1) {
-          const missedDays = diffInDays - 1;
-          const daysLeft = calculateDaysLeft(subject.exam_date);
-          const remainingTopics = (subject.total_topics || 0) - (subject.completed_topics || 0);
-          if (daysLeft > 0 && remainingTopics > 0) {
-            const dailyTarget = remainingTopics / daysLeft;
-            const addedBacklog = Math.round(dailyTarget * missedDays);
-            if (addedBacklog > 0) {
-              const subjectRef = doc(firestore, "users", user.uid, "subjects", subject.id);
-              updateDocumentNonBlocking(subjectRef, { backlog_topics: (subject.backlog_topics || 0) + addedBacklog, last_update: serverTimestamp() });
-            }
-          }
-        }
-      }
-    };
-    checkBacklogs();
-  }, [subjects, user, firestore]);
-
   const metrics = useMemo(() => {
     if (!subjects || !mounted) return null;
     
@@ -209,10 +181,10 @@ export default function DashboardPage() {
                 <div className="relative z-10 space-y-16">
                   <div className="flex items-center justify-between">
                     <div className="p-6 bg-primary/10 rounded-3xl text-primary glow-primary">
-                      <Cpu className="h-10 w-10" />
+                      <Trophy className="h-10 w-10" />
                     </div>
                     <div className="flex flex-col items-end">
-                      <span className="text-[10px] font-black uppercase text-primary/40 tracking-widest mb-1">Status</span>
+                      <span className="text-[10px] font-black uppercase text-primary/40 tracking-widest mb-1">Rank</span>
                       <Badge variant="outline" className="px-6 py-2 border-primary/20 bg-primary/5 text-primary uppercase font-black tracking-widest text-[10px] rounded-full">Level {stats.level}</Badge>
                     </div>
                   </div>

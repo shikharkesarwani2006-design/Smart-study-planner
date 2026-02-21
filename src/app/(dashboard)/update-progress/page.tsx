@@ -42,11 +42,13 @@ export default function UpdateProgressPage() {
     const diff = val - oldCompleted;
     const subjectRef = doc(firestore, "users", user.uid, "subjects", subjectId);
     
+    // Update Subject
     updateDocumentNonBlocking(subjectRef, {
       completed_topics: val,
       last_update: serverTimestamp()
     });
 
+    // Update XP and Stats
     if (diff > 0) {
       try {
         const statsRef = doc(firestore, "users", user.uid, "stats", "main");
@@ -54,7 +56,13 @@ export default function UpdateProgressPage() {
         
         if (statsSnap.exists()) {
           const currentStats = statsSnap.data();
-          const gainedXP = diff * 10;
+          
+          // Logic: 10 XP per topic + 50 XP bonus for completion
+          let gainedXP = diff * 10;
+          if (val === totalTopics && oldCompleted < totalTopics) {
+            gainedXP += 50;
+          }
+
           let totalXP = (currentStats.xp || 0) + gainedXP;
           let currentLevel = currentStats.level || 1;
           
@@ -71,11 +79,11 @@ export default function UpdateProgressPage() {
 
           toast({
             title: "Progress Saved",
-            description: `Topics updated successfully. +${gainedXP} XP earned.`,
+            description: `+${gainedXP} XP earned. ${totalXP >= 0 ? `Current Level: ${currentLevel}` : ''}`,
           });
         }
       } catch (error) {
-        // Stats update failure handled silently
+        // Silent error
       }
     } else {
       toast({

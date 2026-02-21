@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { useUser, useAuth } from "@/firebase";
+import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { 
   Sidebar, 
   SidebarContent, 
@@ -34,9 +34,11 @@ import {
   MessageSquare,
   Activity,
   Cpu,
-  ShieldCheck
+  ShieldCheck,
+  Trophy
 } from "lucide-react";
 import { signOut } from "firebase/auth";
+import { doc } from "firebase/firestore";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -56,8 +58,16 @@ const navItems = [
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const pathname = usePathname();
+
+  const statsDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, "users", user.uid, "stats", "main");
+  }, [firestore, user]);
+
+  const { data: stats } = useDoc(statsDocRef);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -183,10 +193,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
 
             <div className="ml-auto flex items-center gap-8">
-              <div className="hidden xl:flex items-center gap-3 px-4 py-2 rounded-full glass-morphism border-white/5 bg-white/[0.01]">
-                <Activity className="h-3.5 w-3.5 text-emerald-500 animate-pulse" />
-                <span className="text-[9px] font-black text-white/20 uppercase tracking-[0.4em]">Synced</span>
-              </div>
+              {stats && (
+                <div className="hidden sm:flex items-center gap-3 px-4 py-2 rounded-full glass-morphism border-primary/20 bg-primary/5 animate-in fade-in zoom-in-95">
+                  <Trophy className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-[9px] font-black text-primary uppercase tracking-[0.4em]">Lvl {stats.level}</span>
+                </div>
+              )}
               
               <ThemeToggle />
               
