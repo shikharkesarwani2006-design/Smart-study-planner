@@ -126,7 +126,7 @@ export default function AnalyticsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <MetricCard 
           label="Mastery Rate" 
           value={safeSubjects.length > 0 ? `${Math.round(completionData.reduce((a, b) => a + b.percentage, 0) / safeSubjects.length)}%` : "0%"} 
@@ -148,7 +148,7 @@ export default function AnalyticsPage() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-16">
-        <Card className="p-16 border-white/5 bg-white/[0.01] backdrop-blur-3xl hover-lift rounded-[64px] group shadow-3xl">
+        <Card className="p-16 border-white/5 bg-white/[0.01] backdrop-blur-3xl hover-lift rounded-[64px] group shadow-3xl overflow-hidden">
           <CardHeader className="px-0 pt-0 mb-12">
             <div className="flex items-center gap-6 mb-4">
               <Cpu className="h-8 w-8 text-primary/30" />
@@ -186,7 +186,7 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
 
-        <Card className="p-16 border-white/5 bg-white/[0.01] backdrop-blur-3xl hover-lift rounded-[64px] group shadow-3xl">
+        <Card className="p-16 border-white/5 bg-white/[0.01] backdrop-blur-3xl hover-lift rounded-[64px] group shadow-3xl overflow-hidden">
           <CardHeader className="px-0 pt-0 mb-12">
             <div className="flex items-center gap-6 mb-4">
               <Activity className="h-8 w-8 text-emerald-400/30" />
@@ -226,7 +226,7 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
 
-        <Card className="xl:col-span-2 p-20 border-white/5 bg-white/[0.01] backdrop-blur-3xl hover-lift rounded-[64px] group shadow-3xl">
+        <Card className="xl:col-span-2 p-20 border-white/5 bg-white/[0.01] backdrop-blur-3xl hover-lift rounded-[64px] group shadow-3xl overflow-hidden">
           <CardHeader className="px-0 pt-0 mb-16">
             <div className="flex items-center justify-between">
               <div className="space-y-6">
@@ -309,16 +309,16 @@ function MetricCard({ label, value, icon, variant }: any) {
 
   return (
     <Card className={cn(
-      "p-12 border-white/5 bg-white/[0.01] backdrop-blur-3xl transition-all duration-700 hover:-translate-y-3 hover:border-white/10 shadow-2xl rounded-[56px]",
+      "p-8 border-white/5 bg-white/[0.01] backdrop-blur-3xl transition-all duration-700 hover:-translate-y-3 hover:border-white/10 shadow-2xl rounded-[40px] overflow-hidden",
       variants[variant]
     )}>
-      <div className="flex items-center gap-10">
-        <div className="p-6 rounded-3xl bg-black/60 border border-white/5 text-current shadow-2xl group-hover:rotate-6 transition-all">
+      <div className="flex items-center gap-6">
+        <div className="p-5 rounded-2xl bg-black/60 border border-white/5 text-current shadow-2xl group-hover:rotate-6 transition-all shrink-0">
           {icon}
         </div>
-        <div className="space-y-2">
-          <p className="text-[12px] font-black uppercase tracking-widest opacity-30">{label}</p>
-          <h3 className="text-5xl font-black text-white tracking-tighter">{value}</h3>
+        <div className="space-y-1 min-w-0">
+          <p className="text-[10px] font-black uppercase tracking-widest opacity-30 truncate">{label}</p>
+          <h3 className="text-3xl lg:text-4xl font-black text-white tracking-tighter truncate">{value}</h3>
         </div>
       </div>
     </Card>
