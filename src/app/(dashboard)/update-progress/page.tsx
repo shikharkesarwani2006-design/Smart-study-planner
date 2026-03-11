@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Save, BookOpen, Star, Cpu, ChevronRight, Zap } from "lucide-react";
+import { Loader2, Save, BookOpen, Star, Cpu, ChevronRight, Zap, Calendar } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function UpdateProgressPage() {
@@ -24,7 +24,7 @@ export default function UpdateProgressPage() {
 
   const { data: subjects, isLoading } = useCollection(subjectsQuery);
 
-  const handleUpdate = async (subjectId: string, totalTopics: number, newValue: string, oldCompleted: number) => {
+  const handleUpdate = async (subjectId: string, totalTopics: number, newValue: string, oldCompleted: number, newDate: string) => {
     if (!user || !firestore) return;
     
     const val = parseInt(newValue);
@@ -45,6 +45,7 @@ export default function UpdateProgressPage() {
     // Update Subject
     updateDocumentNonBlocking(subjectRef, {
       completed_topics: val,
+      exam_date: newDate,
       last_update: serverTimestamp()
     });
 
@@ -87,8 +88,8 @@ export default function UpdateProgressPage() {
       }
     } else {
       toast({
-        title: "Progress Updated",
-        description: "Your completion status has been adjusted.",
+        title: "Settings Updated",
+        description: "Your completion and exam date have been adjusted.",
       });
     }
     
@@ -109,14 +110,14 @@ export default function UpdateProgressPage() {
   }
 
   return (
-    <div className="p-6 md:p-10 max-w-4xl mx-auto flex flex-col gap-12">
+    <div className="p-6 md:p-10 max-w-5xl mx-auto flex flex-col gap-12">
       <div className="space-y-3">
         <Badge variant="outline" className="px-4 py-1 text-[10px] uppercase tracking-widest font-black border-primary/20 bg-primary/5 text-primary rounded-full">
           Progress Log
         </Badge>
         <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tighter text-white">Update Your Progress</h1>
         <p className="text-muted-foreground/60 text-lg font-medium max-w-2xl">
-          Earn 10 XP for every topic completed. Level up as you master your subjects.
+          Log topics completed and refine your exam schedule to earn XP and stay on track.
         </p>
       </div>
 
@@ -126,7 +127,7 @@ export default function UpdateProgressPage() {
             <Zap className="h-4 w-4" />
             Active Subjects
           </div>
-          <div className="grid gap-6">
+          <div className="grid gap-8">
             {subjects.map((subject) => (
               <SubjectUpdateCard 
                 key={subject.id} 
@@ -158,46 +159,70 @@ export default function UpdateProgressPage() {
 
 function SubjectUpdateCard({ subject, onUpdate, isUpdating }: { 
   subject: any, 
-  onUpdate: (id: string, total: number, val: string, old: number) => void,
+  onUpdate: (id: string, total: number, val: string, old: number, date: string) => void,
   isUpdating: boolean
 }) {
   const [inputValue, setInputValue] = useState(subject.completed_topics?.toString() || "0");
+  const [dateValue, setDateValue] = useState(subject.exam_date || "");
 
   useEffect(() => {
     setInputValue(subject.completed_topics?.toString() || "0");
-  }, [subject.completed_topics]);
+    setDateValue(subject.exam_date || "");
+  }, [subject.completed_topics, subject.exam_date]);
+
+  const hasChanges = inputValue !== subject.completed_topics?.toString() || dateValue !== subject.exam_date;
 
   return (
-    <Card className="group overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[28px] hover:border-white/10 transition-all duration-500 hover:-translate-y-1">
-      <CardContent className="p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-8">
-        <div className="space-y-3">
-          <h3 className="text-2xl font-black text-white tracking-tighter group-hover:text-primary transition-colors">{subject.name}</h3>
-          <div className="flex items-center gap-5">
+    <Card className="group overflow-hidden border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[32px] hover:border-white/10 transition-all duration-500 hover:-translate-y-1 shadow-2xl">
+      <CardContent className="p-8 md:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+        <div className="space-y-4">
+          <h3 className="text-3xl font-black text-white tracking-tighter group-hover:text-primary transition-colors">{subject.name}</h3>
+          <div className="flex flex-wrap gap-4">
             <Badge variant="secondary" className="bg-white/5 text-[9px] font-black uppercase tracking-widest px-3 py-1 border-none rounded-lg">
-              COMPLETED: {subject.completed_topics} / {subject.total_topics}
+              Topics: {subject.completed_topics} / {subject.total_topics}
+            </Badge>
+            <Badge variant="outline" className="border-white/5 text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-lg text-white/40">
+              Exam: {subject.exam_date}
             </Badge>
           </div>
         </div>
 
-        <div className="flex items-center gap-5">
-          <div className="w-32 relative group/input">
-            <Label htmlFor={`input-${subject.id}`} className="sr-only">Completed Topics</Label>
-            <Input
-              id={`input-${subject.id}`}
-              type="number"
-              min="0"
-              max={subject.total_topics}
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              className="font-black text-center h-14 rounded-2xl bg-black/40 border-white/5 text-xl text-white group-hover/input:border-primary/40 transition-all focus:ring-primary shadow-2xl"
-            />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[8px] font-black text-white/20 uppercase tracking-widest pointer-events-none">Topics</span>
+        <div className="flex flex-col sm:flex-row items-end sm:items-center gap-8 bg-black/20 p-6 rounded-[24px] border border-white/5">
+          <div className="space-y-2 w-full sm:w-auto">
+            <Label htmlFor={`date-${subject.id}`} className="text-[9px] font-black uppercase tracking-widest text-white/20 block ml-1">Exam Date</Label>
+            <div className="relative group/input">
+              <Input
+                id={`date-${subject.id}`}
+                type="date"
+                value={dateValue}
+                onChange={(e) => setDateValue(e.target.value)}
+                className="h-14 rounded-xl bg-black/40 border-white/10 text-sm text-white focus:ring-primary shadow-2xl pl-10 pr-4"
+              />
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/20 group-focus-within/input:text-primary transition-colors" />
+            </div>
           </div>
+
+          <div className="space-y-2 w-full sm:w-auto">
+            <Label htmlFor={`input-${subject.id}`} className="text-[9px] font-black uppercase tracking-widest text-white/20 block ml-1">Completed Topics</Label>
+            <div className="w-full sm:w-32 relative group/input">
+              <Input
+                id={`input-${subject.id}`}
+                type="number"
+                min="0"
+                max={subject.total_topics}
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                className="font-black text-center h-14 rounded-xl bg-black/40 border-white/10 text-xl text-white group-hover/input:border-primary/40 transition-all focus:ring-primary shadow-2xl"
+              />
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[8px] font-black text-white/20 uppercase tracking-widest pointer-events-none">Topics</span>
+            </div>
+          </div>
+
           <Button 
-            onClick={() => onUpdate(subject.id, subject.total_topics, inputValue, subject.completed_topics || 0)}
-            disabled={isUpdating || inputValue === subject.completed_topics?.toString()}
+            onClick={() => onUpdate(subject.id, subject.total_topics, inputValue, subject.completed_topics || 0, dateValue)}
+            disabled={isUpdating || !hasChanges}
             size="lg"
-            className="h-14 rounded-2xl px-8 font-black shadow-[0_0_30px_rgba(14,165,233,0.3)] hover:scale-105 transition-all"
+            className="h-14 rounded-xl px-8 font-black shadow-[0_15px_30px_-5px_rgba(14,165,233,0.3)] hover:scale-105 transition-all w-full sm:w-auto"
           >
             {isUpdating ? (
               <Loader2 className="h-5 w-5 animate-spin" />
