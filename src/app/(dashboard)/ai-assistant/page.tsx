@@ -14,9 +14,6 @@ import {
   MessageSquare,
   Sparkles,
   Target,
-  CalendarDays,
-  Activity,
-  UserCheck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -102,7 +99,6 @@ export default function AiAssistantPage() {
       });
 
       if (response) {
-        // Format structured response into a single content string for storage
         const formattedAdvice = `**Priority Focus:** ${response.priorityFocus}\n\n**Weekly Strategy:** ${response.weeklyStrategy}\n\n**Stress Tip:** ${response.stressManagementTip}\n\n${response.conversationalResponse}`;
 
         addDocumentNonBlocking(chatRef, {
@@ -124,13 +120,12 @@ export default function AiAssistantPage() {
   };
 
   return (
-    <div className="flex flex-col h-full max-w-5xl mx-auto px-6 py-10 gap-8">
-      {/* Header */}
+    <div className="flex flex-col h-full max-w-5xl mx-auto px-6 py-10 gap-8 page-transition">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shrink-0">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
             <Badge variant="outline" className="px-3 py-1 text-[10px] uppercase tracking-widest font-bold border-primary/20 bg-primary/5 text-primary rounded-full">
-              AI Mentor
+              Study Assistant
             </Badge>
             <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-emerald-500/60">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
@@ -146,14 +141,28 @@ export default function AiAssistantPage() {
           className="bg-white/5 p-1 rounded-2xl"
         >
           <TabsList className="bg-transparent h-11 w-[320px] gap-1">
-            <TabsTrigger value="coach" className="flex-1 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all">Coach</TabsTrigger>
-            <TabsTrigger value="mentor" className="flex-1 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all">Mentor</TabsTrigger>
-            <TabsTrigger value="planner" className="flex-1 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all">Planner</TabsTrigger>
+            <TabsTrigger 
+              value="coach" 
+              className="flex-1 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all data-[state=active]:bg-red-500 data-[state=active]:text-white data-[state=active]:shadow-[0_0_20px_rgba(239,68,68,0.3)]"
+            >
+              Coach
+            </TabsTrigger>
+            <TabsTrigger 
+              value="mentor" 
+              className="flex-1 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all data-[state=active]:bg-blue-500 data-[state=active]:text-white data-[state=active]:shadow-[0_0_20px_rgba(59,130,246,0.3)]"
+            >
+              Mentor
+            </TabsTrigger>
+            <TabsTrigger 
+              value="planner" 
+              className="flex-1 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all data-[state=active]:bg-green-500 data-[state=active]:text-white data-[state=active]:shadow-[0_0_20px_rgba(34,197,94,0.3)]"
+            >
+              Planner
+            </TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
 
-      {/* Main Chat Mainframe */}
       <div className="flex-1 flex flex-col glass-morphism rounded-[40px] overflow-hidden border-white/5 bg-white/[0.01] shadow-3xl relative">
         <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-primary/5 opacity-10 pointer-events-none" />
         
@@ -162,7 +171,7 @@ export default function AiAssistantPage() {
             {messagesLoading ? (
               <div className="flex flex-col items-center justify-center py-20 gap-4 opacity-30">
                 <Loader2 className="h-8 w-8 text-primary animate-spin" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">Fetching history</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">Fetching Messages</span>
               </div>
             ) : messages && messages.length > 0 ? (
               <>
@@ -211,7 +220,7 @@ export default function AiAssistantPage() {
                         <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]" />
                         <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce" />
                       </div>
-                      <span className="text-[9px] font-black text-primary/70 uppercase tracking-widest">Analyzing Context</span>
+                      <span className="text-[9px] font-black text-primary/70 uppercase tracking-widest">Analyzing Progress</span>
                     </div>
                   </div>
                 )}
@@ -222,9 +231,9 @@ export default function AiAssistantPage() {
                   <MessageSquare className="h-16 w-16 text-primary" />
                 </div>
                 <div className="space-y-3">
-                  <h3 className="text-3xl font-black text-white tracking-tighter">Personal Mentor Active</h3>
+                  <h3 className="text-3xl font-black text-white tracking-tighter">Assistant Ready</h3>
                   <p className="text-sm font-medium text-muted-foreground max-w-xs mx-auto">
-                    I have access to your study progress. Ask me for a priority update or strategic help.
+                    Ask for a summary or strategic advice based on your current workload.
                   </p>
                 </div>
               </div>
@@ -232,7 +241,6 @@ export default function AiAssistantPage() {
           </div>
         </ScrollArea>
 
-        {/* Input Bar */}
         <div className="p-10 border-t border-white/5 bg-black/20 shrink-0 relative z-10 backdrop-blur-2xl">
           <form 
             onSubmit={handleSend} 
@@ -246,7 +254,7 @@ export default function AiAssistantPage() {
               </div>
               
               <Input 
-                placeholder="Ask your academic mentor..." 
+                placeholder="Message your mentor..." 
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 disabled={isTyping}
