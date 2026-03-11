@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
@@ -24,6 +25,40 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type PersonalityMode = 'coach' | 'mentor' | 'planner';
 
+const personalityStyles: Record<PersonalityMode, {
+  border: string;
+  glow: string;
+  button: string;
+  placeholder: string;
+  icon: string;
+  accent: string;
+}> = {
+  coach: {
+    border: "group-focus-within:border-red-500/50",
+    glow: "from-red-500/20 to-orange-500/20",
+    button: "bg-red-500 hover:bg-red-600 shadow-red-500/20",
+    placeholder: "Message your coach...",
+    icon: "group-focus-within:text-red-500",
+    accent: "text-red-500"
+  },
+  mentor: {
+    border: "group-focus-within:border-blue-500/50",
+    glow: "from-blue-500/20 to-cyan-500/20",
+    button: "bg-blue-500 hover:bg-blue-600 shadow-blue-500/20",
+    placeholder: "Message your mentor...",
+    icon: "group-focus-within:text-blue-500",
+    accent: "text-blue-500"
+  },
+  planner: {
+    border: "group-focus-within:border-green-500/50",
+    glow: "from-green-500/20 to-emerald-500/20",
+    button: "bg-green-500 hover:bg-green-600 shadow-green-500/20",
+    placeholder: "Message your planner...",
+    icon: "group-focus-within:text-green-500",
+    accent: "text-green-500"
+  }
+};
+
 export default function AiAssistantPage() {
   const { user } = useUser();
   const firestore = useFirestore();
@@ -32,6 +67,8 @@ export default function AiAssistantPage() {
   const [isTyping, setIsTyping] = useState(false);
   const [personality, setPersonality] = useState<PersonalityMode>('mentor');
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const style = personalityStyles[personality];
 
   const messagesQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -211,16 +248,20 @@ export default function AiAssistantPage() {
 
                 {isTyping && (
                   <div className="flex gap-5 animate-in fade-in duration-500">
-                    <Avatar className="h-10 w-10 rounded-2xl bg-primary text-white border border-white/5 shadow-2xl flex items-center justify-center">
+                    <Avatar className={cn(
+                      "h-10 w-10 rounded-2xl border border-white/5 shadow-2xl flex items-center justify-center",
+                      style.button,
+                      "text-white"
+                    )}>
                       <Sparkles className="h-5 w-5" />
                     </Avatar>
                     <div className="bg-white/[0.04] px-8 py-5 rounded-[24px] rounded-tl-none border border-white/10 flex flex-col gap-3 min-w-[140px] backdrop-blur-xl">
                       <div className="flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]" />
-                        <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]" />
-                        <span className="h-1.5 w-1.5 bg-primary rounded-full animate-bounce" />
+                        <span className={cn("h-1.5 w-1.5 rounded-full animate-bounce [animation-delay:-0.3s]", style.button)} />
+                        <span className={cn("h-1.5 w-1.5 rounded-full animate-bounce [animation-delay:-0.15s]", style.button)} />
+                        <span className={cn("h-1.5 w-1.5 rounded-full animate-bounce", style.button)} />
                       </div>
-                      <span className="text-[9px] font-black text-primary/70 uppercase tracking-widest">Analyzing Progress</span>
+                      <span className={cn("text-[9px] font-black uppercase tracking-widest opacity-70", style.accent)}>Analyzing Progress</span>
                     </div>
                   </div>
                 )}
@@ -246,15 +287,25 @@ export default function AiAssistantPage() {
             onSubmit={handleSend} 
             className="relative group max-w-3xl mx-auto"
           >
-            <div className="absolute -inset-1.5 bg-gradient-to-r from-primary/20 to-blue-500/20 rounded-[30px] blur opacity-0 group-focus-within:opacity-100 transition duration-700" />
+            <div className={cn(
+              "absolute -inset-1.5 bg-gradient-to-r rounded-[30px] blur opacity-0 group-focus-within:opacity-100 transition duration-700",
+              style.glow
+            )} />
             
-            <div className="relative bg-white/[0.04] transition-all rounded-[28px] border border-white/10 p-2 flex items-center gap-4">
-              <div className="flex items-center justify-center h-12 w-12 rounded-2xl text-white/20 group-focus-within:text-primary transition-colors ml-3">
+            <div className={cn(
+              "relative bg-white/[0.04] transition-all rounded-[28px] border p-2 flex items-center gap-4",
+              style.border,
+              "border-white/10"
+            )}>
+              <div className={cn(
+                "flex items-center justify-center h-12 w-12 rounded-2xl text-white/20 transition-colors ml-3",
+                style.icon
+              )}>
                 <Target className="h-6 w-6" />
               </div>
               
               <Input 
-                placeholder="Message your mentor..." 
+                placeholder={style.placeholder} 
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 disabled={isTyping}
@@ -264,7 +315,10 @@ export default function AiAssistantPage() {
               <Button 
                 type="submit" 
                 disabled={!input.trim() || isTyping}
-                className="h-14 px-8 rounded-2xl font-black transition-all shadow-2xl active:scale-95 group/send"
+                className={cn(
+                  "h-14 px-8 rounded-2xl font-black transition-all shadow-2xl active:scale-95 group/send border-none",
+                  style.button
+                )}
               >
                 {isTyping ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -282,3 +336,4 @@ export default function AiAssistantPage() {
     </div>
   );
 }
+
