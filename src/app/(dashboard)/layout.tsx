@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, use } from "react";
+import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { 
@@ -57,15 +57,9 @@ const navItems = [
 
 export default function DashboardLayout({
   children,
-  params,
 }: { 
   children: React.ReactNode;
-  params: Promise<any>;
 }) {
-  // In Next.js 15 Client Components, params must be unwrapped using React.use()
-  // This prevents the "params are being enumerated" warning.
-  use(params);
-
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const firestore = useFirestore();
@@ -119,7 +113,7 @@ export default function DashboardLayout({
                   <div className="absolute -inset-2 bg-primary/20 rounded-full blur-xl animate-pulse" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-2xl font-black text-white font-headline tracking-tighter leading-none">ExamSmart</span>
+                  <span className="text-2xl font-black text-white font-headline tracking-tighter text-[22px] leading-none">ExamSmart</span>
                   <span className="text-[8px] font-black text-primary/60 uppercase tracking-[0.6em] mt-1.5 font-body">Planner</span>
                 </div>
               </div>
