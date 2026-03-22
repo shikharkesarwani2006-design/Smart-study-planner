@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, use } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { 
@@ -55,7 +56,14 @@ const navItems = [
   { icon: MessageSquare, label: "AI Assistant", href: "/ai-assistant" },
 ];
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function DashboardLayout(props: { 
+  children: React.ReactNode;
+  params: Promise<any>;
+}) {
+  // In Next.js 15 Client Components, params must be unwrapped using React.use()
+  const params = use(props.params);
+  const { children } = props;
+
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const firestore = useFirestore();

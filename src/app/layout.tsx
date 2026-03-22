@@ -9,11 +9,14 @@ export const metadata: Metadata = {
   description: 'Smart Exam Preparation Planner for Students',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
+export default async function RootLayout(props: {
   children: React.ReactNode;
-}>) {
+  params: Promise<any>;
+}) {
+  // In Next.js 15, params and searchParams are Promises that must be unwrapped.
+  const params = await props.params;
+  const { children } = props;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
