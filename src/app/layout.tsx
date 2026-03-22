@@ -1,4 +1,3 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase';
@@ -9,13 +8,16 @@ export const metadata: Metadata = {
   description: 'Smart Exam Preparation Planner for Students',
 };
 
-export default async function RootLayout(props: {
+export default async function RootLayout({
+  children,
+  params,
+}: {
   children: React.ReactNode;
   params: Promise<any>;
 }) {
   // In Next.js 15, params and searchParams are Promises that must be unwrapped.
-  const params = await props.params;
-  const { children } = props;
+  // We unwrap params here to satisfy the framework's requirement.
+  await params;
 
   return (
     <html lang="en" suppressHydrationWarning>

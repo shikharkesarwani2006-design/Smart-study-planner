@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect, useMemo, use } from "react";
+import { useEffect, use } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { 
@@ -56,13 +55,16 @@ const navItems = [
   { icon: MessageSquare, label: "AI Assistant", href: "/ai-assistant" },
 ];
 
-export default function DashboardLayout(props: { 
+export default function DashboardLayout({
+  children,
+  params,
+}: { 
   children: React.ReactNode;
   params: Promise<any>;
 }) {
   // In Next.js 15 Client Components, params must be unwrapped using React.use()
-  const params = use(props.params);
-  const { children } = props;
+  // This prevents the "params are being enumerated" warning.
+  use(params);
 
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
@@ -170,7 +172,7 @@ export default function DashboardLayout(props: {
                     onClick={handleLogout} 
                     className="h-12 rounded-2xl text-destructive/60 hover:bg-destructive/10 hover:text-destructive font-black text-[9px] uppercase tracking-[0.3em] transition-all duration-300 group/logout mt-8"
                   >
-                    <LogOut className="h-4 w-4 mr-3 transition-transform group-hover/logout:-translate-x-1" />
+                    <LogOut className="h-4 w-4 mr-3 transition-transform group-logout:-translate-x-1" />
                     Logout
                   </SidebarMenuButton>
                 </SidebarMenuItem>
